@@ -4,3 +4,4 @@
 /.superpowers/
 .vscode/
 .idea/
+__pycache__/

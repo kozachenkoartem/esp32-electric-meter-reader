@@ -1,0 +1,892 @@
+dioESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0xd (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4004c0d4
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fcd5820,len:0x155c
+load:0x403cbf10,len:0xc84
+load:0x403ce710,len:0x2fa4
+entry 0x403cbf1a
+I (24) boot: ESP-IDF v5.5.3-dirty 2nd stage bootloader
+I (24) boot: compile time Nov 28 2026 17:10:15
+I (25) boot: chip revision: v0.4
+I (25) boot: efuse block revision: v1.3
+I (29) boot.esp32c3: SPI Speed      : 80MHz
+I (32) boot.esp32c3: SPI Mode       : DIO
+I (36) boot.esp32c3: SPI Flash Size : 4MB
+I (40) boot: Enabling RNG early entropy source...
+I (44) boot: Partition Table:
+I (47) boot: ## Label            Usage          Type ST Offset   Length
+I (53) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (60) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (66) boot:  2 factory          factory app      00 00 00010000 00100000
+I (73) boot: End of partition table
+I (76) esp_image: segment 0: paddr=00010020 vaddr=3c020020 size=09514h ( 38164) map
+I (90) esp_image: segment 1: paddr=0001953c vaddr=3fc8c600 size=01798h (  6040) load
+I (92) esp_image: segment 2: paddr=0001acdc vaddr=40380000 size=0533ch ( 21308) load
+I (102) esp_image: segment 3: paddr=00020020 vaddr=42000020 size=15c10h ( 89104) map
+I (120) esp_image: segment 4: paddr=00035c38 vaddr=4038533c size=07290h ( 29328) load
+I (125) esp_image: segment 5: paddr=0003ced0 vaddr=50000000 size=00020h (    32) load
+I (129) boot: Loaded app from partition at offset 0x10000
+I (129) boot: Disabling RNG early entropy source...
+I (145) cpu_start: Unicore app
+I (153) cpu_start: GPIO 20 and 21 are used as console UART I/O pins
+I (154) cpu_start: Pro cpu start user code
+I (154) cpu_start: cpu freq: 160000000 Hz
+I (156) app_init: Application information:
+I (159) app_init: Project name:     esp32-electric-meter-reader
+I (165) app_init: App version:      aa6ae0e-dirty
+I (169) app_init: Compile time:     Nov 28 2026 17:13:27
+I (174) app_init: ELF file SHA256:  d21b9693a...
+I (179) app_init: ESP-IDF:          v5.5.3-dirty
+I (183) efuse_init: Min chip rev:     v0.3
+I (187) efuse_init: Max chip rev:     v1.99
+I (191) efuse_init: Chip rev:         v0.4
+I (195) heap_init: Initializing. RAM available for dynamic allocation:
+I (201) heap_init: At 3FC9BFA0 len 00024060 (144 KiB): RAM
+I (206) heap_init: At 3FCC0000 len 0001C710 (113 KiB): Retention RAM
+I (212) heap_init: At 3FCDC710 len 00002950 (10 KiB): Retention RAM
+I (218) heap_init: At 50000020 len 00001FC8 (7 KiB): RTCRAM
+I (225) spi_flash: detected chip: generic
+I (227) spi_flash: flash io: dio
+I (231) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (237) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (243) main_task: Started on CPU0
+I (246) main_task: Calling app_main()
+I (249) optical_test: GPIO5 generator, GPIO4 sampled edges; stable LOW=1000 HIGH=3000 min_start=10000 us
+I (258) main_task: Returned from app_main()
+BEGIN series=1 rate_mHz=20000 width_us=10000 count=1000
+I (10249) optical_test: [OPTICAL TEST] uptime_us=10025837 series=1 generated=138 received=138 interval_us=50006 overflows=0
+I (20249) optical_test: [OPTICAL TEST] uptime_us=20025835 series=1 generated=338 received=338 interval_us=50005 overflows=0
+I (30249) optical_test: [OPTICAL TEST] uptime_us=30025835 series=1 generated=538 received=538 interval_us=50007 overflows=0
+I (40249) optical_test: [OPTICAL TEST] uptime_us=40025835 series=1 generated=738 received=738 interval_us=50000 overflows=0
+I (50249) optical_test: [OPTICAL TEST] uptime_us=50025835 series=1 generated=938 received=938 interval_us=49999 overflows=0
+RESULT series=1 rate_mHz=20000 width_us=10000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1698 rising=1414 rejected_falling=698 duplicates=948 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=49913 interval_max_us=50023 delay_min_us=2791 delay_max_us=2869 period_min_us=49978 period_max_us=50003 width_min_us=10020 width_max_us=10023
+HIST edges 0-1ms=1112 1-5ms=0 5-10ms=1000 10-20ms=0 20-30ms=0 30-50ms=999 >=50ms=0
+HIST falling 0-1ms=698 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=758 >=50ms=241
+SAMPLES series=1: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,3128713,0,-1,1,2869,1,102912,1
+EDGE,3128719,0,6,1,2875,0,6,0
+EDGE,3136019,1,7300,1,10175,0,7306,0
+EDGE,3178626,0,42607,2,2804,1,42607,1
+EDGE,3185995,1,7369,2,10173,0,7369,0
+EDGE,3228621,0,42626,3,2799,1,42626,1
+EDGE,3228627,0,6,3,2805,0,6,0
+EDGE,3235993,1,7366,3,10171,0,7372,0
+EDGE,3278625,0,42632,4,2803,1,42632,1
+EDGE,3285993,1,7368,4,10171,0,7368,0
+EDGE,3328618,1,42625,5,2796,1,42625,0
+EDGE,3328624,1,6,5,2802,1,42631,0
+EDGE,3328629,0,5,5,2807,1,42636,1
+EDGE,3335993,1,7364,5,10171,0,7364,0
+BEGIN series=2 rate_mHz=20000 width_us=15000 count=1000
+I (60249) optical_test: [OPTICAL TEST] uptime_us=60025801 series=2 generated=93 received=92 interval_us=49991 overflows=0
+I (70249) optical_test: [OPTICAL TEST] uptime_us=70025801 series=2 generated=293 received=292 interval_us=50005 overflows=0
+I (80249) optical_test: [OPTICAL TEST] uptime_us=80025801 series=2 generated=493 received=492 interval_us=50005 overflows=0
+I (90249) optical_test: [OPTICAL TEST] uptime_us=90025801 series=2 generated=693 received=692 interval_us=50009 overflows=0
+I (100249) optical_test: [OPTICAL TEST] uptime_us=100025801 series=2 generated=893 received=892 interval_us=50013 overflows=0
+RESULT series=2 rate_mHz=20000 width_us=15000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1727 rising=1353 rejected_falling=727 duplicates=964 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=49918 interval_max_us=50022 delay_min_us=2783 delay_max_us=2878 period_min_us=49999 period_max_us=50003 width_min_us=15020 width_max_us=15023
+HIST edges 0-1ms=1080 1-5ms=0 5-10ms=0 10-20ms=1000 20-30ms=0 30-50ms=999 >=50ms=0
+HIST falling 0-1ms=727 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=745 >=50ms=254
+SAMPLES series=2: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,55425697,0,-1,1,2878,1,102897,1
+EDGE,55425703,0,6,1,2884,0,6,0
+EDGE,55437992,1,12289,1,15173,0,12295,0
+EDGE,55475615,0,37623,2,2793,1,37623,1
+EDGE,55475621,0,6,2,2799,0,6,0
+EDGE,55475626,0,5,2,2804,0,11,0
+EDGE,55487993,1,12367,2,15171,0,12378,0
+EDGE,55525622,0,37629,3,2800,1,37629,1
+EDGE,55525628,0,6,3,2806,0,6,0
+EDGE,55537993,1,12365,3,15171,0,12371,0
+EDGE,55575621,0,37628,4,2799,1,37628,1
+EDGE,55575627,0,6,4,2805,0,6,0
+EDGE,55587993,1,12366,4,15171,0,12372,0
+EDGE,55625619,0,37626,5,2797,1,37626,1
+EDGE,55625626,0,7,5,2804,0,7,0
+EDGE,55637994,1,12368,5,15172,0,12375,0
+BEGIN series=3 rate_mHz=20000 width_us=20000 count=1000
+I (110249) optical_test: [OPTICAL TEST] uptime_us=110025801 series=3 generated=46 received=46 interval_us=49992 overflows=0
+I (120249) optical_test: [OPTICAL TEST] uptime_us=120025801 series=3 generated=246 received=246 interval_us=49990 overflows=0
+I (130249) optical_test: [OPTICAL TEST] uptime_us=130025801 series=3 generated=446 received=446 interval_us=49999 overflows=0
+I (140249) optical_test: [OPTICAL TEST] uptime_us=140025801 series=3 generated=646 received=646 interval_us=49997 overflows=0
+I (150249) optical_test: [OPTICAL TEST] uptime_us=150025801 series=3 generated=846 received=846 interval_us=49997 overflows=0
+RESULT series=3 rate_mHz=20000 width_us=20000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1687 rising=1387 rejected_falling=687 duplicates=958 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=49920 interval_max_us=50017 delay_min_us=2777 delay_max_us=2882 period_min_us=49999 period_max_us=50003 width_min_us=20019 width_max_us=20020
+HIST edges 0-1ms=1074 1-5ms=0 5-10ms=0 10-20ms=1000 20-30ms=0 30-50ms=999 >=50ms=0
+HIST falling 0-1ms=687 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=750 >=50ms=249
+SAMPLES series=3: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,107729690,0,-1,1,2871,1,102890,0
+EDGE,107729696,1,6,1,2877,0,6,0
+EDGE,107729701,0,5,1,2882,1,5,1
+EDGE,107746991,1,17290,1,20172,0,17290,0
+EDGE,107779615,1,32624,2,2793,1,32624,0
+EDGE,107779621,0,6,2,2799,1,32630,1
+EDGE,107796993,1,17372,2,20171,0,17372,0
+EDGE,107829613,1,32620,3,2791,1,32620,0
+EDGE,107829619,1,6,3,2797,1,32626,0
+EDGE,107829624,0,5,3,2802,1,32631,1
+EDGE,107846993,1,17369,3,20171,0,17369,0
+EDGE,107879615,0,32622,4,2793,1,32622,1
+EDGE,107879621,0,6,4,2799,0,6,0
+EDGE,107896993,1,17372,4,20171,0,17378,0
+EDGE,107929611,0,32618,5,2789,1,32618,1
+EDGE,107929617,0,6,5,2795,0,6,0
+EDGE,107946993,1,17376,5,20171,0,17382,0
+BEGIN series=4 rate_mHz=18400 width_us=10000 count=1000
+I (160249) optical_test: [OPTICAL TEST] uptime_us=160025801 series=4 generated=0 received=0 interval_us=0 overflows=0
+I (170249) optical_test: [OPTICAL TEST] uptime_us=170025801 series=4 generated=184 received=184 interval_us=54344 overflows=0
+I (180249) optical_test: [OPTICAL TEST] uptime_us=180025801 series=4 generated=368 received=368 interval_us=54355 overflows=0
+I (190249) optical_test: [OPTICAL TEST] uptime_us=190025801 series=4 generated=552 received=552 interval_us=54338 overflows=0
+I (200249) optical_test: [OPTICAL TEST] uptime_us=200025801 series=4 generated=736 received=736 interval_us=54347 overflows=0
+I (210249) optical_test: [OPTICAL TEST] uptime_us=210025801 series=4 generated=920 received=920 interval_us=54352 overflows=0
+RESULT series=4 rate_mHz=18400 width_us=10000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1702 rising=1396 rejected_falling=702 duplicates=930 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=54287 interval_max_us=54390 delay_min_us=2793 delay_max_us=2870 period_min_us=54322 period_max_us=54374 width_min_us=10019 width_max_us=10022
+HIST edges 0-1ms=1098 1-5ms=0 5-10ms=1000 10-20ms=0 20-30ms=0 30-50ms=999 >=50ms=0
+HIST falling 0-1ms=702 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+SAMPLES series=4: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,160038689,0,-1,1,2870,1,102889,1
+EDGE,160038695,0,6,1,2876,0,6,0
+EDGE,160045992,1,7297,1,10173,0,7303,0
+EDGE,160092976,0,46984,2,2806,1,46984,1
+EDGE,160092982,0,6,2,2812,0,6,0
+EDGE,160092987,0,5,2,2817,0,11,0
+EDGE,160100341,1,7354,2,10171,0,7365,0
+EDGE,160147320,1,46979,3,2803,1,46979,0
+EDGE,160147326,1,6,3,2809,1,46985,0
+EDGE,160147331,0,5,3,2814,1,46990,1
+EDGE,160154687,1,7356,3,10170,0,7356,0
+EDGE,160201670,0,46983,4,2805,1,46983,1
+EDGE,160209035,1,7365,4,10170,0,7365,0
+EDGE,160256020,0,46985,5,2807,1,46985,1
+EDGE,160256026,0,6,5,2813,0,6,0
+EDGE,160263383,1,7357,5,10170,0,7363,0
+BEGIN series=5 rate_mHz=18400 width_us=15000 count=1000
+I (220249) optical_test: [OPTICAL TEST] uptime_us=220025801 series=5 generated=62 received=62 interval_us=54359 overflows=0
+I (230249) optical_test: [OPTICAL TEST] uptime_us=230025801 series=5 generated=246 received=246 interval_us=54348 overflows=0
+I (240249) optical_test: [OPTICAL TEST] uptime_us=240025801 series=5 generated=430 received=430 interval_us=54344 overflows=0
+I (250249) optical_test: [OPTICAL TEST] uptime_us=250025801 series=5 generated=614 received=614 interval_us=54350 overflows=0
+I (260249) optical_test: [OPTICAL TEST] uptime_us=260025801 series=5 generated=798 received=798 interval_us=54342 overflows=0
+I (270249) optical_test: [OPTICAL TEST] uptime_us=270025801 series=5 generated=982 received=982 interval_us=54350 overflows=0
+RESULT series=5 rate_mHz=18400 width_us=15000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1663 rising=1365 rejected_falling=663 duplicates=882 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=54276 interval_max_us=54390 delay_min_us=2784 delay_max_us=2877 period_min_us=54322 period_max_us=54374 width_min_us=15019 width_max_us=15022
+HIST edges 0-1ms=1028 1-5ms=0 5-10ms=0 10-20ms=1000 20-30ms=0 30-50ms=999 >=50ms=0
+HIST falling 0-1ms=663 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+SAMPLES series=5: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,216690696,0,-1,1,2877,1,102896,1
+EDGE,216690702,0,6,1,2883,0,6,0
+EDGE,216702992,1,12290,1,15173,0,12296,0
+EDGE,216744972,0,41980,2,2803,1,41980,1
+EDGE,216744978,0,6,2,2809,0,6,0
+EDGE,216757340,1,12362,2,15171,0,12368,0
+EDGE,216799318,0,41978,3,2801,1,41978,1
+EDGE,216811687,1,12369,3,15170,0,12369,0
+EDGE,216853668,0,41981,4,2803,1,41981,1
+EDGE,216853674,0,6,4,2809,0,6,0
+EDGE,216853679,0,5,4,2814,0,11,0
+EDGE,216866035,1,12356,4,15170,0,12367,0
+EDGE,216908014,0,41979,5,2801,1,41979,0
+EDGE,216908021,1,7,5,2808,0,7,0
+EDGE,216908026,0,5,5,2813,1,5,1
+EDGE,216920383,1,12357,5,15170,0,12357,0
+BEGIN series=6 rate_mHz=18400 width_us=20000 count=1000
+I (280249) optical_test: [OPTICAL TEST] uptime_us=280025801 series=6 generated=124 received=123 interval_us=54347 overflows=0
+I (290249) optical_test: [OPTICAL TEST] uptime_us=290025801 series=6 generated=308 received=307 interval_us=54347 overflows=0
+I (300249) optical_test: [OPTICAL TEST] uptime_us=300025801 series=6 generated=492 received=491 interval_us=54345 overflows=0
+I (310249) optical_test: [OPTICAL TEST] uptime_us=310025801 series=6 generated=676 received=675 interval_us=54347 overflows=0
+I (320249) optical_test: [OPTICAL TEST] uptime_us=320025801 series=6 generated=860 received=859 interval_us=54350 overflows=0
+RESULT series=6 rate_mHz=18400 width_us=20000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1697 rising=1336 rejected_falling=697 duplicates=927 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=54275 interval_max_us=54384 delay_min_us=2778 delay_max_us=2871 period_min_us=54322 period_max_us=54374 width_min_us=20019 width_max_us=20022
+HIST edges 0-1ms=1033 1-5ms=0 5-10ms=0 10-20ms=1000 20-30ms=0 30-50ms=999 >=50ms=0
+HIST falling 0-1ms=697 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+SAMPLES series=6: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,273342690,0,-1,1,2871,1,102890,1
+EDGE,273359990,1,17300,1,20171,0,17300,0
+EDGE,273396965,0,36975,2,2796,1,36975,1
+EDGE,273396971,0,6,2,2802,0,6,0
+EDGE,273396976,0,5,2,2807,0,11,0
+EDGE,273414339,1,17363,2,20170,0,17374,0
+EDGE,273451308,0,36969,3,2791,1,36969,1
+EDGE,273451314,0,6,3,2797,0,6,0
+EDGE,273468688,1,17374,3,20171,0,17380,0
+EDGE,273505661,1,36973,4,2796,1,36973,0
+EDGE,273505667,0,6,4,2802,1,36979,1
+EDGE,273523035,1,17368,4,20170,0,17368,0
+EDGE,273560008,1,36973,5,2795,1,36973,0
+EDGE,273560014,0,6,5,2801,1,36979,1
+EDGE,273577383,1,17369,5,20170,0,17369,0
+BEGIN series=7 rate_mHz=15000 width_us=10000 count=1000
+I (330249) optical_test: [OPTICAL TEST] uptime_us=330025801 series=7 generated=1 received=1 interval_us=0 overflows=0
+I (340249) optical_test: [OPTICAL TEST] uptime_us=340025801 series=7 generated=151 received=151 interval_us=66672 overflows=0
+I (350249) optical_test: [OPTICAL TEST] uptime_us=350025801 series=7 generated=301 received=301 interval_us=66669 overflows=0
+I (360249) optical_test: [OPTICAL TEST] uptime_us=360025801 series=7 generated=451 received=451 interval_us=66679 overflows=0
+I (370249) optical_test: [OPTICAL TEST] uptime_us=370025801 series=7 generated=601 received=601 interval_us=66662 overflows=0
+I (380249) optical_test: [OPTICAL TEST] uptime_us=380025801 series=7 generated=751 received=751 interval_us=66664 overflows=0
+I (390249) optical_test: [OPTICAL TEST] uptime_us=390025801 series=7 generated=901 received=901 interval_us=66662 overflows=0
+RESULT series=7 rate_mHz=15000 width_us=10000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1741 rising=1402 rejected_falling=741 duplicates=981 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=66608 interval_max_us=66685 delay_min_us=2797 delay_max_us=2875 period_min_us=66666 period_max_us=66670 width_min_us=10019 width_max_us=10022
+HIST edges 0-1ms=1143 1-5ms=0 5-10ms=1000 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+HIST falling 0-1ms=741 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+SAMPLES series=7: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,329992694,0,-1,1,2875,1,102894,1
+EDGE,329999992,1,7298,1,10173,0,7298,0
+EDGE,330059302,0,59310,2,2813,1,59310,1
+EDGE,330066660,1,7358,2,10171,0,7358,0
+EDGE,330125963,0,59303,3,2808,1,59303,1
+EDGE,330125969,0,6,3,2814,0,6,0
+EDGE,330133325,1,7356,3,10170,0,7362,0
+EDGE,330192624,0,59299,4,2802,1,59299,0
+EDGE,330192630,1,6,4,2808,0,6,0
+EDGE,330192635,0,5,4,2813,1,5,1
+EDGE,330192640,0,5,4,2818,0,5,0
+EDGE,330199993,1,7353,4,10171,0,7358,0
+EDGE,330259290,0,59297,5,2802,1,59297,1
+EDGE,330259296,0,6,5,2808,0,6,0
+EDGE,330266658,1,7362,5,10170,0,7368,0
+BEGIN series=8 rate_mHz=15000 width_us=15000 count=1000
+I (400249) optical_test: [OPTICAL TEST] uptime_us=400025801 series=8 generated=17 received=16 interval_us=66666 overflows=0
+I (410249) optical_test: [OPTICAL TEST] uptime_us=410025801 series=8 generated=167 received=166 interval_us=66674 overflows=0
+I (420249) optical_test: [OPTICAL TEST] uptime_us=420025801 series=8 generated=317 received=316 interval_us=66668 overflows=0
+I (430249) optical_test: [OPTICAL TEST] uptime_us=430025801 series=8 generated=467 received=466 interval_us=66660 overflows=0
+I (440249) optical_test: [OPTICAL TEST] uptime_us=440025801 series=8 generated=617 received=616 interval_us=66673 overflows=0
+I (450249) optical_test: [OPTICAL TEST] uptime_us=450025801 series=8 generated=767 received=766 interval_us=66679 overflows=0
+I (460249) optical_test: [OPTICAL TEST] uptime_us=460025801 series=8 generated=917 received=916 interval_us=66679 overflows=0
+RESULT series=8 rate_mHz=15000 width_us=15000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1711 rising=1389 rejected_falling=711 duplicates=988 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=66599 interval_max_us=66688 delay_min_us=2792 delay_max_us=2877 period_min_us=66666 period_max_us=66669 width_min_us=15019 width_max_us=15022
+HIST edges 0-1ms=1100 1-5ms=0 5-10ms=0 10-20ms=1000 20-30ms=0 30-50ms=0 >=50ms=999
+HIST falling 0-1ms=711 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+SAMPLES series=8: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,398960696,0,-1,1,2877,1,102896,1
+EDGE,398960702,0,6,1,2883,0,6,0
+EDGE,398972993,1,12291,1,15174,0,12297,0
+EDGE,399027295,0,54302,2,2807,1,54302,1
+EDGE,399027301,0,6,2,2813,0,6,0
+EDGE,399039658,1,12357,2,15170,0,12363,0
+EDGE,399093960,0,54302,3,2805,1,54302,1
+EDGE,399093966,0,6,3,2811,0,6,0
+EDGE,399106325,1,12359,3,15170,0,12365,0
+EDGE,399160633,0,54308,4,2811,1,54308,1
+EDGE,399172994,1,12361,4,15172,0,12361,0
+EDGE,399227294,0,54300,5,2806,1,54300,1
+EDGE,399239658,1,12364,5,15170,0,12364,0
+BEGIN series=9 rate_mHz=15000 width_us=20000 count=1000
+I (470249) optical_test: [OPTICAL TEST] uptime_us=470025801 series=9 generated=32 received=32 interval_us=66663 overflows=0
+I (480249) optical_test: [OPTICAL TEST] uptime_us=480025801 series=9 generated=182 received=182 interval_us=66675 overflows=0
+I (490249) optical_test: [OPTICAL TEST] uptime_us=490025801 series=9 generated=332 received=332 interval_us=66668 overflows=0
+I (500249) optical_test: [OPTICAL TEST] uptime_us=500025801 series=9 generated=482 received=482 interval_us=66662 overflows=0
+I (510249) optical_test: [OPTICAL TEST] uptime_us=510025801 series=9 generated=632 received=632 interval_us=66672 overflows=0
+I (520249) optical_test: [OPTICAL TEST] uptime_us=520025801 series=9 generated=782 received=782 interval_us=66665 overflows=0
+I (530249) optical_test: [OPTICAL TEST] uptime_us=530025801 series=9 generated=932 received=932 interval_us=66669 overflows=0
+RESULT series=9 rate_mHz=15000 width_us=20000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1724 rising=1359 rejected_falling=724 duplicates=959 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=66590 interval_max_us=66689 delay_min_us=2788 delay_max_us=2881 period_min_us=66666 period_max_us=66669 width_min_us=20019 width_max_us=20020
+HIST edges 0-1ms=1083 1-5ms=0 5-10ms=0 10-20ms=1000 20-30ms=0 30-50ms=999 >=50ms=0
+HIST falling 0-1ms=724 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+SAMPLES series=9: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,467923689,1,-1,1,2870,1,102889,0
+EDGE,467923695,1,6,1,2876,1,102895,0
+EDGE,467923700,0,5,1,2881,1,102900,1
+EDGE,467940990,1,17290,1,20171,0,17290,0
+EDGE,467990290,0,49300,2,2802,1,49300,1
+EDGE,468007658,1,17368,2,20170,0,17368,0
+EDGE,468056957,0,49299,3,2802,1,49299,1
+EDGE,468056963,0,6,3,2808,0,6,0
+EDGE,468074326,1,17363,3,20171,0,17369,0
+EDGE,468123627,0,49301,4,2805,1,49301,1
+EDGE,468140993,1,17366,4,20171,0,17366,0
+EDGE,468190287,0,49294,5,2799,1,49294,1
+EDGE,468190293,0,6,5,2805,0,6,0
+EDGE,468207659,1,17366,5,20171,0,17372,0
+BEGIN series=10 rate_mHz=10000 width_us=10000 count=1000
+I (540249) optical_test: [OPTICAL TEST] uptime_us=540025801 series=10 generated=32 received=32 interval_us=100006 overflows=0
+I (550249) optical_test: [OPTICAL TEST] uptime_us=550025801 series=10 generated=132 received=132 interval_us=100003 overflows=0
+I (560249) optical_test: [OPTICAL TEST] uptime_us=560025801 series=10 generated=232 received=232 interval_us=100010 overflows=0
+I (570249) optical_test: [OPTICAL TEST] uptime_us=570025801 series=10 generated=332 received=332 interval_us=100003 overflows=0
+I (580249) optical_test: [OPTICAL TEST] uptime_us=580025801 series=10 generated=432 received=432 interval_us=100003 overflows=0
+I (590249) optical_test: [OPTICAL TEST] uptime_us=590025801 series=10 generated=532 received=532 interval_us=99992 overflows=0
+I (600249) optical_test: [OPTICAL TEST] uptime_us=600025801 series=10 generated=632 received=632 interval_us=100002 overflows=0
+I (610249) optical_test: [OPTICAL TEST] uptime_us=610025801 series=10 generated=732 received=732 interval_us=100000 overflows=0
+I (620249) optical_test: [OPTICAL TEST] uptime_us=620025801 series=10 generated=832 received=832 interval_us=99992 overflows=0
+I (630249) optical_test: [OPTICAL TEST] uptime_us=630025801 series=10 generated=932 received=932 interval_us=100011 overflows=0
+RESULT series=10 rate_mHz=10000 width_us=10000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1687 rising=1386 rejected_falling=687 duplicates=971 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=99959 interval_max_us=100016 delay_min_us=2809 delay_max_us=2869 period_min_us=99999 period_max_us=100003 width_min_us=10019 width_max_us=10022
+HIST edges 0-1ms=1073 1-5ms=0 5-10ms=1000 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+HIST falling 0-1ms=687 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+SAMPLES series=10: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,536890688,0,-1,1,2869,1,102888,1
+EDGE,536890694,0,6,1,2875,0,6,0
+EDGE,536897993,1,7299,1,10174,0,7305,0
+EDGE,536990640,1,92647,2,2818,1,92647,0
+EDGE,536990647,0,7,2,2825,1,92654,1
+EDGE,536997994,1,7347,2,10172,0,7347,0
+EDGE,537090642,0,92648,3,2820,1,92648,1
+EDGE,537090648,0,6,3,2826,0,6,0
+EDGE,537097993,1,7345,3,10171,0,7351,0
+EDGE,537190638,1,92645,4,2816,1,92645,0
+EDGE,537190644,1,6,4,2822,1,92651,0
+EDGE,537190649,0,5,4,2827,1,92656,1
+EDGE,537197994,1,7345,4,10172,0,7345,0
+EDGE,537290640,1,92646,5,2818,1,92646,0
+EDGE,537290646,0,6,5,2824,1,92652,1
+EDGE,537297993,1,7347,5,10171,0,7347,0
+BEGIN series=11 rate_mHz=10000 width_us=15000 count=1000
+I (640249) optical_test: [OPTICAL TEST] uptime_us=640025801 series=11 generated=9 received=9 interval_us=99999 overflows=0
+I (650249) optical_test: [OPTICAL TEST] uptime_us=650025801 series=11 generated=109 received=109 interval_us=100006 overflows=0
+I (660249) optical_test: [OPTICAL TEST] uptime_us=660025801 series=11 generated=209 received=209 interval_us=100002 overflows=0
+I (670249) optical_test: [OPTICAL TEST] uptime_us=670025801 series=11 generated=309 received=309 interval_us=99999 overflows=0
+I (680249) optical_test: [OPTICAL TEST] uptime_us=680025801 series=11 generated=409 received=409 interval_us=99990 overflows=0
+I (690249) optical_test: [OPTICAL TEST] uptime_us=690025801 series=11 generated=509 received=509 interval_us=100014 overflows=0
+I (700249) optical_test: [OPTICAL TEST] uptime_us=700025801 series=11 generated=609 received=609 interval_us=100000 overflows=0
+I (710249) optical_test: [OPTICAL TEST] uptime_us=710025801 series=11 generated=709 received=709 interval_us=100009 overflows=0
+I (720249) optical_test: [OPTICAL TEST] uptime_us=720025801 series=11 generated=809 received=809 interval_us=99997 overflows=0
+I (730249) optical_test: [OPTICAL TEST] uptime_us=730025801 series=11 generated=909 received=909 interval_us=100005 overflows=0
+RESULT series=11 rate_mHz=10000 width_us=15000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1701 rising=1405 rejected_falling=701 duplicates=962 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=99940 interval_max_us=100019 delay_min_us=2804 delay_max_us=2881 period_min_us=99999 period_max_us=100003 width_min_us=15019 width_max_us=15022
+HIST edges 0-1ms=1106 1-5ms=0 5-10ms=0 10-20ms=1000 20-30ms=0 30-50ms=0 >=50ms=999
+HIST falling 0-1ms=701 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+SAMPLES series=11: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,639196689,1,-1,1,2870,1,102889,0
+EDGE,639196695,1,6,1,2876,1,102895,0
+EDGE,639196700,0,5,1,2881,1,102900,1
+EDGE,639208993,1,12293,1,15174,0,12293,0
+EDGE,639296640,0,87647,2,2818,1,87647,1
+EDGE,639296646,0,6,2,2824,0,6,0
+EDGE,639308994,1,12348,2,15172,0,12354,0
+EDGE,639396639,0,87645,3,2817,1,87645,1
+EDGE,639396646,0,7,3,2824,0,7,0
+EDGE,639408993,1,12347,3,15171,0,12354,0
+EDGE,639496648,1,87655,4,2826,1,87655,0
+EDGE,639496654,0,6,4,2832,1,87661,1
+EDGE,639508993,1,12339,4,15171,0,12339,0
+EDGE,639596640,1,87647,5,2818,1,87647,0
+EDGE,639596646,0,6,5,2824,1,87653,1
+EDGE,639608993,1,12347,5,15171,0,12347,0
+I (740249) optical_test: [OPTICAL TEST] uptime_us=740025801 series=11 generated=1000 received=1000 interval_us=99999 overflows=0
+BEGIN series=12 rate_mHz=10000 width_us=20000 count=1000
+I (750249) optical_test: [OPTICAL TEST] uptime_us=750025801 series=12 generated=86 received=86 interval_us=99996 overflows=0
+I (760249) optical_test: [OPTICAL TEST] uptime_us=760025801 series=12 generated=186 received=186 interval_us=100004 overflows=0
+I (770249) optical_test: [OPTICAL TEST] uptime_us=770025801 series=12 generated=286 received=286 interval_us=99991 overflows=0
+I (780249) optical_test: [OPTICAL TEST] uptime_us=780025801 series=12 generated=386 received=386 interval_us=100004 overflows=0
+I (790249) optical_test: [OPTICAL TEST] uptime_us=790025801 series=12 generated=486 received=486 interval_us=99988 overflows=0
+I (800249) optical_test: [OPTICAL TEST] uptime_us=800025801 series=12 generated=586 received=586 interval_us=99988 overflows=0
+I (810249) optical_test: [OPTICAL TEST] uptime_us=810025801 series=12 generated=686 received=686 interval_us=100006 overflows=0
+I (820249) optical_test: [OPTICAL TEST] uptime_us=820025801 series=12 generated=786 received=786 interval_us=99996 overflows=0
+I (830249) optical_test: [OPTICAL TEST] uptime_us=830025801 series=12 generated=886 received=886 interval_us=100018 overflows=0
+I (840249) optical_test: [OPTICAL TEST] uptime_us=840025801 series=12 generated=986 received=986 interval_us=100001 overflows=0
+RESULT series=12 rate_mHz=10000 width_us=20000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1700 rising=1400 rejected_falling=700 duplicates=958 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=99956 interval_max_us=100018 delay_min_us=2802 delay_max_us=2872 period_min_us=100000 period_max_us=100003 width_min_us=20019 width_max_us=20020
+HIST edges 0-1ms=1100 1-5ms=0 5-10ms=0 10-20ms=1000 20-30ms=0 30-50ms=0 >=50ms=999
+HIST falling 0-1ms=700 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+SAMPLES series=12: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,741503691,0,-1,1,2872,1,102891,1
+EDGE,741520991,1,17300,1,20172,0,17300,0
+EDGE,741603636,1,82645,2,2814,1,82645,0
+EDGE,741603642,1,6,2,2820,1,82651,0
+EDGE,741603647,0,5,2,2825,1,82656,1
+EDGE,741620994,1,17347,2,20172,0,17347,0
+EDGE,741703635,1,82641,3,2813,1,82641,0
+EDGE,741703641,0,6,3,2819,1,82647,1
+EDGE,741720994,1,17353,3,20172,0,17353,0
+EDGE,741803632,1,82638,4,2810,1,82638,0
+EDGE,741803639,1,7,4,2817,1,82645,0
+EDGE,741803643,0,4,4,2821,1,82649,1
+EDGE,741820994,1,17351,4,20172,0,17351,0
+EDGE,741903635,0,82641,5,2813,1,82641,1
+EDGE,741903641,0,6,5,2819,0,6,0
+EDGE,741903646,0,5,5,2824,0,11,0
+EDGE,741920993,1,17347,5,20171,0,17358,0
+BEGIN series=13 rate_mHz=5000 width_us=10000 count=1000
+I (850249) optical_test: [OPTICAL TEST] uptime_us=850025801 series=13 generated=32 received=32 interval_us=199997 overflows=0
+I (860249) optical_test: [OPTICAL TEST] uptime_us=860025801 series=13 generated=82 received=82 interval_us=199996 overflows=0
+I (870249) optical_test: [OPTICAL TEST] uptime_us=870025801 series=13 generated=132 received=132 interval_us=200002 overflows=0
+I (880249) optical_test: [OPTICAL TEST] uptime_us=880025801 series=13 generated=182 received=182 interval_us=200001 overflows=0
+I (890249) optical_test: [OPTICAL TEST] uptime_us=890025801 series=13 generated=232 received=232 interval_us=200000 overflows=0
+I (900249) optical_test: [OPTICAL TEST] uptime_us=900025801 series=13 generated=282 received=282 interval_us=199999 overflows=0
+I (910249) optical_test: [OPTICAL TEST] uptime_us=910025801 series=13 generated=332 received=332 interval_us=199991 overflows=0
+I (920249) optical_test: [OPTICAL TEST] uptime_us=920025801 series=13 generated=382 received=382 interval_us=199993 overflows=0
+I (930249) optical_test: [OPTICAL TEST] uptime_us=930025801 series=13 generated=432 received=432 interval_us=199988 overflows=0
+I (940249) optical_test: [OPTICAL TEST] uptime_us=940025801 series=13 generated=482 received=482 interval_us=199997 overflows=0
+I (950249) optical_test: [OPTICAL TEST] uptime_us=950025801 series=13 generated=532 received=532 interval_us=199996 overflows=0
+I (960249) optical_test: [OPTICAL TEST] uptime_us=960025801 series=13 generated=582 received=582 interval_us=199996 overflows=0
+I (970249) optical_test: [OPTICAL TEST] uptime_us=970025801 series=13 generated=632 received=632 interval_us=199998 overflows=0
+I (980249) optical_test: [OPTICAL TEST] uptime_us=980025801 series=13 generated=682 received=682 interval_us=200001 overflows=0
+I (990249) optical_test: [OPTICAL TEST] uptime_us=990025801 series=13 generated=732 received=732 interval_us=200008 overflows=0
+I (1000249) optical_test: [OPTICAL TEST] uptime_us=1000025801 series=13 generated=782 received=782 interval_us=200010 overflows=0
+I (1010249) optical_test: [OPTICAL TEST] uptime_us=1010025801 series=13 generated=832 received=832 interval_us=200002 overflows=0
+I (1020249) optical_test: [OPTICAL TEST] uptime_us=1020025801 series=13 generated=882 received=882 interval_us=200000 overflows=0
+I (1030249) optical_test: [OPTICAL TEST] uptime_us=1030025801 series=13 generated=932 received=932 interval_us=199996 overflows=0
+I (1040249) optical_test: [OPTICAL TEST] uptime_us=1040025801 series=13 generated=982 received=982 interval_us=200003 overflows=0
+RESULT series=13 rate_mHz=5000 width_us=10000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1700 rising=1375 rejected_falling=700 duplicates=957 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=199960 interval_max_us=200020 delay_min_us=2824 delay_max_us=2877 period_min_us=199999 period_max_us=200003 width_min_us=10019 width_max_us=10022
+HIST edges 0-1ms=1075 1-5ms=0 5-10ms=1000 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+HIST falling 0-1ms=700 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+SAMPLES series=13: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,843814696,0,-1,1,2877,1,102896,1
+EDGE,843821992,1,7296,1,10173,0,7296,0
+EDGE,844014656,0,192664,2,2834,1,192664,1
+EDGE,844021993,1,7337,2,10171,0,7337,0
+EDGE,844214656,0,192663,3,2834,1,192663,1
+EDGE,844214662,0,6,3,2840,0,6,0
+EDGE,844221993,1,7331,3,10171,0,7337,0
+EDGE,844414658,1,192665,4,2836,1,192665,0
+EDGE,844414664,0,6,4,2842,1,192671,1
+EDGE,844421993,1,7329,4,10171,0,7329,0
+EDGE,844614657,0,192664,5,2835,1,192664,0
+EDGE,844614663,1,6,5,2841,0,6,0
+EDGE,844614668,0,5,5,2846,1,5,1
+EDGE,844621993,1,7325,5,10171,0,7325,0
+BEGIN series=14 rate_mHz=5000 width_us=15000 count=1000
+I (1050249) optical_test: [OPTICAL TEST] uptime_us=1050025801 series=14 generated=20 received=20 interval_us=199987 overflows=0
+I (1060249) optical_test: [OPTICAL TEST] uptime_us=1060025801 series=14 generated=70 received=70 interval_us=199998 overflows=0
+I (1070249) optical_test: [OPTICAL TEST] uptime_us=1070025801 series=14 generated=120 received=120 interval_us=199993 overflows=0
+I (1080249) optical_test: [OPTICAL TEST] uptime_us=1080025801 series=14 generated=170 received=170 interval_us=200004 overflows=0
+I (1090249) optical_test: [OPTICAL TEST] uptime_us=1090025801 series=14 generated=220 received=220 interval_us=199994 overflows=0
+I (1100249) optical_test: [OPTICAL TEST] uptime_us=1100025801 series=14 generated=270 received=270 interval_us=199988 overflows=0
+I (1110249) optical_test: [OPTICAL TEST] uptime_us=1110025801 series=14 generated=320 received=320 interval_us=200001 overflows=0
+I (1120249) optical_test: [OPTICAL TEST] uptime_us=1120025801 series=14 generated=370 received=370 interval_us=200001 overflows=0
+I (1130249) optical_test: [OPTICAL TEST] uptime_us=1130025801 series=14 generated=420 received=420 interval_us=199989 overflows=0
+I (1140249) optical_test: [OPTICAL TEST] uptime_us=1140025801 series=14 generated=470 received=470 interval_us=200006 overflows=0
+I (1150249) optical_test: [OPTICAL TEST] uptime_us=1150025801 series=14 generated=520 received=520 interval_us=199990 overflows=0
+I (1160249) optical_test: [OPTICAL TEST] uptime_us=1160025801 series=14 generated=570 received=570 interval_us=200004 overflows=0
+I (1170249) optical_test: [OPTICAL TEST] uptime_us=1170025801 series=14 generated=620 received=620 interval_us=199990 overflows=0
+I (1180249) optical_test: [OPTICAL TEST] uptime_us=1180025801 series=14 generated=670 received=670 interval_us=200002 overflows=0
+I (1190249) optical_test: [OPTICAL TEST] uptime_us=1190025801 series=14 generated=720 received=720 interval_us=200015 overflows=0
+I (1200249) optical_test: [OPTICAL TEST] uptime_us=1200025801 series=14 generated=770 received=770 interval_us=200005 overflows=0
+I (1210249) optical_test: [OPTICAL TEST] uptime_us=1210025801 series=14 generated=820 received=820 interval_us=199989 overflows=0
+I (1220249) optical_test: [OPTICAL TEST] uptime_us=1220025801 series=14 generated=870 received=870 interval_us=199998 overflows=0
+I (1230249) optical_test: [OPTICAL TEST] uptime_us=1230025801 series=14 generated=920 received=920 interval_us=200002 overflows=0
+I (1240249) optical_test: [OPTICAL TEST] uptime_us=1240025801 series=14 generated=970 received=970 interval_us=199998 overflows=0
+RESULT series=14 rate_mHz=5000 width_us=15000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1720 rising=1377 rejected_falling=720 duplicates=941 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=199959 interval_max_us=200020 delay_min_us=2821 delay_max_us=2872 period_min_us=199999 period_max_us=200003 width_min_us=15019 width_max_us=15022
+HIST edges 0-1ms=1097 1-5ms=0 5-10ms=0 10-20ms=1000 20-30ms=0 30-50ms=0 >=50ms=999
+HIST falling 0-1ms=720 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+SAMPLES series=14: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,1046114685,1,-1,1,2866,1,102885,0
+EDGE,1046114691,0,6,1,2872,1,102891,1
+EDGE,1046126993,1,12302,1,15174,0,12302,0
+EDGE,1046314650,0,187657,2,2828,1,187657,1
+EDGE,1046314657,0,7,2,2835,0,7,0
+EDGE,1046326994,1,12337,2,15172,0,12344,0
+EDGE,1046514654,0,187660,3,2832,1,187660,1
+EDGE,1046526994,1,12340,3,15172,0,12340,0
+EDGE,1046714649,0,187655,4,2827,1,187655,1
+EDGE,1046714655,0,6,4,2833,0,6,0
+EDGE,1046726993,1,12338,4,15171,0,12344,0
+EDGE,1046914657,1,187664,5,2835,1,187664,0
+EDGE,1046914663,0,6,5,2841,1,187670,1
+EDGE,1046926994,1,12331,5,15172,0,12331,0
+BEGIN series=15 rate_mHz=5000 width_us=20000 count=1000
+I (1250249) optical_test: [OPTICAL TEST] uptime_us=1250025801 series=15 generated=9 received=9 interval_us=200004 overflows=0
+I (1260249) optical_test: [OPTICAL TEST] uptime_us=1260025801 series=15 generated=59 received=59 interval_us=200008 overflows=0
+I (1270249) optical_test: [OPTICAL TEST] uptime_us=1270025801 series=15 generated=109 received=109 interval_us=199999 overflows=0
+I (1280249) optical_test: [OPTICAL TEST] uptime_us=1280025801 series=15 generated=159 received=159 interval_us=199999 overflows=0
+I (1290249) optical_test: [OPTICAL TEST] uptime_us=1290025801 series=15 generated=209 received=209 interval_us=200000 overflows=0
+I (1300249) optical_test: [OPTICAL TEST] uptime_us=1300025801 series=15 generated=259 received=259 interval_us=200003 overflows=0
+I (1310249) optical_test: [OPTICAL TEST] uptime_us=1310025801 series=15 generated=309 received=309 interval_us=199997 overflows=0
+I (1320249) optical_test: [OPTICAL TEST] uptime_us=1320025801 series=15 generated=359 received=359 interval_us=200001 overflows=0
+I (1330249) optical_test: [OPTICAL TEST] uptime_us=1330025801 series=15 generated=409 received=409 interval_us=199997 overflows=0
+I (1340249) optical_test: [OPTICAL TEST] uptime_us=1340025801 series=15 generated=459 received=459 interval_us=199996 overflows=0
+I (1350249) optical_test: [OPTICAL TEST] uptime_us=1350025801 series=15 generated=509 received=509 interval_us=200011 overflows=0
+I (1360249) optical_test: [OPTICAL TEST] uptime_us=1360025801 series=15 generated=559 received=559 interval_us=199995 overflows=0
+I (1370249) optical_test: [OPTICAL TEST] uptime_us=1370025801 series=15 generated=609 received=609 interval_us=200006 overflows=0
+I (1380249) optical_test: [OPTICAL TEST] uptime_us=1380025801 series=15 generated=659 received=659 interval_us=199998 overflows=0
+I (1390249) optical_test: [OPTICAL TEST] uptime_us=1390025801 series=15 generated=709 received=709 interval_us=199999 overflows=0
+I (1400249) optical_test: [OPTICAL TEST] uptime_us=1400025801 series=15 generated=759 received=759 interval_us=200002 overflows=0
+I (1410249) optical_test: [OPTICAL TEST] uptime_us=1410025801 series=15 generated=809 received=809 interval_us=199991 overflows=0
+I (1420249) optical_test: [OPTICAL TEST] uptime_us=1420025801 series=15 generated=859 received=859 interval_us=199994 overflows=0
+I (1430249) optical_test: [OPTICAL TEST] uptime_us=1430025801 series=15 generated=909 received=909 interval_us=200010 overflows=0
+I (1440249) optical_test: [OPTICAL TEST] uptime_us=1440025801 series=15 generated=959 received=959 interval_us=200000 overflows=0
+RESULT series=15 rate_mHz=5000 width_us=20000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1685 rising=1432 rejected_falling=685 duplicates=1013 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=199962 interval_max_us=200019 delay_min_us=2822 delay_max_us=2874 period_min_us=199999 period_max_us=200003 width_min_us=20020 width_max_us=20023
+HIST edges 0-1ms=1117 1-5ms=0 5-10ms=0 10-20ms=1000 20-30ms=0 30-50ms=0 >=50ms=999
+HIST falling 0-1ms=685 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+SAMPLES series=15: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,1248417678,1,-1,1,2859,1,102878,0
+EDGE,1248417684,1,6,1,2865,1,102884,0
+EDGE,1248417693,0,9,1,2874,1,102893,1
+EDGE,1248434991,1,17298,1,20172,0,17298,0
+EDGE,1248617655,0,182664,2,2833,1,182664,1
+EDGE,1248617662,0,7,2,2840,0,7,0
+EDGE,1248634994,1,17332,2,20172,0,17339,0
+EDGE,1248817657,0,182663,3,2835,1,182663,1
+EDGE,1248817663,0,6,3,2841,0,6,0
+EDGE,1248834994,1,17331,3,20172,0,17337,0
+EDGE,1249017648,0,182654,4,2826,1,182654,0
+EDGE,1249017654,1,6,4,2832,0,6,0
+EDGE,1249017659,0,5,4,2837,1,5,1
+EDGE,1249034994,1,17335,4,20172,0,17335,0
+EDGE,1249217650,1,182656,5,2828,1,182656,0
+EDGE,1249217657,0,7,5,2835,1,182663,1
+EDGE,1249217662,0,5,5,2840,0,5,0
+EDGE,1249234994,1,17332,5,20172,0,17337,0
+I (1450249) optical_test: [OPTICAL TEST] uptime_us=1450025801 series=15 generated=1000 received=1000 interval_us=199995 overflows=0
+BEGIN series=16 rate_mHz=1000 width_us=10000 count=1000
+I (1460249) optical_test: [OPTICAL TEST] uptime_us=1460025801 series=16 generated=10 received=10 interval_us=999995 overflows=0
+I (1470249) optical_test: [OPTICAL TEST] uptime_us=1470025801 series=16 generated=20 received=20 interval_us=1000002 overflows=0
+I (1480249) optical_test: [OPTICAL TEST] uptime_us=1480025801 series=16 generated=30 received=30 interval_us=1000003 overflows=0
+I (1490249) optical_test: [OPTICAL TEST] uptime_us=1490025801 series=16 generated=40 received=40 interval_us=1000005 overflows=0
+I (1500249) optical_test: [OPTICAL TEST] uptime_us=1500025801 series=16 generated=50 received=50 interval_us=1000005 overflows=0
+I (1510249) optical_test: [OPTICAL TEST] uptime_us=1510025801 series=16 generated=60 received=60 interval_us=1000003 overflows=0
+I (1520249) optical_test: [OPTICAL TEST] uptime_us=1520025801 series=16 generated=70 received=70 interval_us=999999 overflows=0
+I (1530249) optical_test: [OPTICAL TEST] uptime_us=1530025801 series=16 generated=80 received=80 interval_us=1000001 overflows=0
+I (1540249) optical_test: [OPTICAL TEST] uptime_us=1540025801 series=16 generated=90 received=90 interval_us=1000001 overflows=0
+I (1550249) optical_test: [OPTICAL TEST] uptime_us=1550025801 series=16 generated=100 received=100 interval_us=999996 overflows=0
+I (1560249) optical_test: [OPTICAL TEST] uptime_us=1560025801 series=16 generated=110 received=110 interval_us=999992 overflows=0
+I (1570249) optical_test: [OPTICAL TEST] uptime_us=1570025801 series=16 generated=120 received=120 interval_us=999995 overflows=0
+I (1580249) optical_test: [OPTICAL TEST] uptime_us=1580025801 series=16 generated=130 received=130 interval_us=1000002 overflows=0
+I (1590249) optical_test: [OPTICAL TEST] uptime_us=1590025801 series=16 generated=140 received=140 interval_us=1000001 overflows=0
+I (1600249) optical_test: [OPTICAL TEST] uptime_us=1600025801 series=16 generated=150 received=150 interval_us=999990 overflows=0
+I (1610249) optical_test: [OPTICAL TEST] uptime_us=1610025801 series=16 generated=160 received=160 interval_us=1000002 overflows=0
+I (1620249) optical_test: [OPTICAL TEST] uptime_us=1620025801 series=16 generated=170 received=170 interval_us=999999 overflows=0
+I (1630249) optical_test: [OPTICAL TEST] uptime_us=1630025801 series=16 generated=180 received=180 interval_us=1000003 overflows=0
+I (1640249) optical_test: [OPTICAL TEST] uptime_us=1640025801 series=16 generated=190 received=190 interval_us=999999 overflows=0
+I (1650249) optical_test: [OPTICAL TEST] uptime_us=1650025801 series=16 generated=200 received=200 interval_us=1000006 overflows=0
+I (1660249) optical_test: [OPTICAL TEST] uptime_us=1660025801 series=16 generated=210 received=210 interval_us=999996 overflows=0
+I (1670249) optical_test: [OPTICAL TEST] uptime_us=1670025801 series=16 generated=220 received=220 interval_us=999999 overflows=0
+I (1680249) optical_test: [OPTICAL TEST] uptime_us=1680025801 series=16 generated=230 received=230 interval_us=999996 overflows=0
+I (1690249) optical_test: [OPTICAL TEST] uptime_us=1690025801 series=16 generated=240 received=240 interval_us=1000000 overflows=0
+I (1700249) optical_test: [OPTICAL TEST] uptime_us=1700025801 series=16 generated=250 received=250 interval_us=999991 overflows=0
+I (1710249) optical_test: [OPTICAL TEST] uptime_us=1710025801 series=16 generated=260 received=260 interval_us=1000004 overflows=0
+I (1720249) optical_test: [OPTICAL TEST] uptime_us=1720025801 series=16 generated=270 received=270 interval_us=1000002 overflows=0
+I (1730249) optical_test: [OPTICAL TEST] uptime_us=1730025801 series=16 generated=280 received=280 interval_us=1000007 overflows=0
+I (1740249) optical_test: [OPTICAL TEST] uptime_us=1740025801 series=16 generated=290 received=290 interval_us=1000000 overflows=0
+I (1750249) optical_test: [OPTICAL TEST] uptime_us=1750025801 series=16 generated=300 received=300 interval_us=1000005 overflows=0
+I (1760249) optical_test: [OPTICAL TEST] uptime_us=1760025801 series=16 generated=310 received=310 interval_us=999998 overflows=0
+I (1770249) optical_test: [OPTICAL TEST] uptime_us=1770025801 series=16 generated=320 received=320 interval_us=999991 overflows=0
+I (1780249) optical_test: [OPTICAL TEST] uptime_us=1780025801 series=16 generated=330 received=330 interval_us=999988 overflows=0
+I (1790249) optical_test: [OPTICAL TEST] uptime_us=1790025801 series=16 generated=340 received=340 interval_us=1000004 overflows=0
+I (1800249) optical_test: [OPTICAL TEST] uptime_us=1800025801 series=16 generated=350 received=350 interval_us=999988 overflows=0
+I (1810249) optical_test: [OPTICAL TEST] uptime_us=1810025801 series=16 generated=360 received=360 interval_us=1000003 overflows=0
+I (1820249) optical_test: [OPTICAL TEST] uptime_us=1820025801 series=16 generated=370 received=370 interval_us=999997 overflows=0
+I (1830249) optical_test: [OPTICAL TEST] uptime_us=1830025801 series=16 generated=380 received=380 interval_us=1000004 overflows=0
+I (1840249) optical_test: [OPTICAL TEST] uptime_us=1840025801 series=16 generated=390 received=390 interval_us=999998 overflows=0
+I (1850249) optical_test: [OPTICAL TEST] uptime_us=1850025801 series=16 generated=400 received=400 interval_us=1000005 overflows=0
+I (1860249) optical_test: [OPTICAL TEST] uptime_us=1860025801 series=16 generated=410 received=410 interval_us=1000011 overflows=0
+I (1870249) optical_test: [OPTICAL TEST] uptime_us=1870025801 series=16 generated=420 received=420 interval_us=1000002 overflows=0
+I (1880249) optical_test: [OPTICAL TEST] uptime_us=1880025801 series=16 generated=430 received=430 interval_us=1000008 overflows=0
+I (1890249) optical_test: [OPTICAL TEST] uptime_us=1890025801 series=16 generated=440 received=440 interval_us=1000001 overflows=0
+I (1900249) optical_test: [OPTICAL TEST] uptime_us=1900025801 series=16 generated=450 received=450 interval_us=1000009 overflows=0
+I (1910249) optical_test: [OPTICAL TEST] uptime_us=1910025801 series=16 generated=460 received=460 interval_us=999997 overflows=0
+I (1920249) optical_test: [OPTICAL TEST] uptime_us=1920025801 series=16 generated=470 received=470 interval_us=1000000 overflows=0
+I (1930249) optical_test: [OPTICAL TEST] uptime_us=1930025801 series=16 generated=480 received=480 interval_us=1000003 overflows=0
+I (1940249) optical_test: [OPTICAL TEST] uptime_us=1940025801 series=16 generated=490 received=490 interval_us=1000006 overflows=0
+I (1950249) optical_test: [OPTICAL TEST] uptime_us=1950025801 series=16 generated=500 received=500 interval_us=999985 overflows=0
+I (1960249) optical_test: [OPTICAL TEST] uptime_us=1960025801 series=16 generated=510 received=510 interval_us=999993 overflows=0
+I (1970249) optical_test: [OPTICAL TEST] uptime_us=1970025801 series=16 generated=520 received=520 interval_us=999995 overflows=0
+I (1980249) optical_test: [OPTICAL TEST] uptime_us=1980025801 series=16 generated=530 received=530 interval_us=1000006 overflows=0
+I (1990249) optical_test: [OPTICAL TEST] uptime_us=1990025801 series=16 generated=540 received=540 interval_us=999996 overflows=0
+I (2000249) optical_test: [OPTICAL TEST] uptime_us=2000025801 series=16 generated=550 received=550 interval_us=1000000 overflows=0
+I (2010249) optical_test: [OPTICAL TEST] uptime_us=2010025801 series=16 generated=560 received=560 interval_us=1000010 overflows=0
+I (2020249) optical_test: [OPTICAL TEST] uptime_us=2020025801 series=16 generated=570 received=570 interval_us=1000006 overflows=0
+I (2030249) optical_test: [OPTICAL TEST] uptime_us=2030025801 series=16 generated=580 received=580 interval_us=1000008 overflows=0
+I (2040249) optical_test: [OPTICAL TEST] uptime_us=2040025801 series=16 generated=590 received=590 interval_us=1000004 overflows=0
+I (2050249) optical_test: [OPTICAL TEST] uptime_us=2050025801 series=16 generated=600 received=600 interval_us=1000010 overflows=0
+I (2060249) optical_test: [OPTICAL TEST] uptime_us=2060025801 series=16 generated=610 received=610 interval_us=999989 overflows=0
+I (2070249) optical_test: [OPTICAL TEST] uptime_us=2070025801 series=16 generated=620 received=620 interval_us=999998 overflows=0
+I (2080249) optical_test: [OPTICAL TEST] uptime_us=2080025801 series=16 generated=630 received=630 interval_us=999997 overflows=0
+I (2090249) optical_test: [OPTICAL TEST] uptime_us=2090025801 series=16 generated=640 received=640 interval_us=999996 overflows=0
+I (2100249) optical_test: [OPTICAL TEST] uptime_us=2100025801 series=16 generated=650 received=650 interval_us=1000005 overflows=0
+I (2110249) optical_test: [OPTICAL TEST] uptime_us=2110025801 series=16 generated=660 received=660 interval_us=1000001 overflows=0
+I (2120249) optical_test: [OPTICAL TEST] uptime_us=2120025801 series=16 generated=670 received=670 interval_us=1000010 overflows=0
+I (2130249) optical_test: [OPTICAL TEST] uptime_us=2130025801 series=16 generated=680 received=680 interval_us=1000003 overflows=0
+I (2140249) optical_test: [OPTICAL TEST] uptime_us=2140025801 series=16 generated=690 received=690 interval_us=999995 overflows=0
+I (2150249) optical_test: [OPTICAL TEST] uptime_us=2150025801 series=16 generated=700 received=700 interval_us=1000004 overflows=0
+I (2160249) optical_test: [OPTICAL TEST] uptime_us=2160025801 series=16 generated=710 received=710 interval_us=1000004 overflows=0
+I (2170249) optical_test: [OPTICAL TEST] uptime_us=2170025801 series=16 generated=720 received=720 interval_us=1000009 overflows=0
+I (2180249) optical_test: [OPTICAL TEST] uptime_us=2180025801 series=16 generated=730 received=730 interval_us=999992 overflows=0
+I (2190249) optical_test: [OPTICAL TEST] uptime_us=2190025801 series=16 generated=740 received=740 interval_us=999989 overflows=0
+I (2200249) optical_test: [OPTICAL TEST] uptime_us=2200025801 series=16 generated=750 received=750 interval_us=999995 overflows=0
+I (2210249) optical_test: [OPTICAL TEST] uptime_us=2210025801 series=16 generated=760 received=760 interval_us=999992 overflows=0
+I (2220249) optical_test: [OPTICAL TEST] uptime_us=2220025801 series=16 generated=770 received=770 interval_us=999995 overflows=0
+I (2230249) optical_test: [OPTICAL TEST] uptime_us=2230025801 series=16 generated=780 received=780 interval_us=1000009 overflows=0
+I (2240249) optical_test: [OPTICAL TEST] uptime_us=2240025801 series=16 generated=790 received=790 interval_us=999998 overflows=0
+I (2250249) optical_test: [OPTICAL TEST] uptime_us=2250025801 series=16 generated=800 received=800 interval_us=999997 overflows=0
+I (2260249) optical_test: [OPTICAL TEST] uptime_us=2260025801 series=16 generated=810 received=810 interval_us=999996 overflows=0
+I (2270249) optical_test: [OPTICAL TEST] uptime_us=2270025801 series=16 generated=820 received=820 interval_us=1000008 overflows=0
+I (2280249) optical_test: [OPTICAL TEST] uptime_us=2280025801 series=16 generated=830 received=830 interval_us=999994 overflows=0
+I (2290249) optical_test: [OPTICAL TEST] uptime_us=2290025801 series=16 generated=840 received=840 interval_us=1000003 overflows=0
+I (2300249) optical_test: [OPTICAL TEST] uptime_us=2300025801 series=16 generated=850 received=850 interval_us=1000001 overflows=0
+I (2310249) optical_test: [OPTICAL TEST] uptime_us=2310025801 series=16 generated=860 received=860 interval_us=999997 overflows=0
+I (2320249) optical_test: [OPTICAL TEST] uptime_us=2320025801 series=16 generated=870 received=870 interval_us=1000001 overflows=0
+I (2330249) optical_test: [OPTICAL TEST] uptime_us=2330025801 series=16 generated=880 received=880 interval_us=999998 overflows=0
+I (2340249) optical_test: [OPTICAL TEST] uptime_us=2340025801 series=16 generated=890 received=890 interval_us=999997 overflows=0
+I (2350249) optical_test: [OPTICAL TEST] uptime_us=2350025801 series=16 generated=900 received=900 interval_us=999993 overflows=0
+I (2360249) optical_test: [OPTICAL TEST] uptime_us=2360025801 series=16 generated=910 received=910 interval_us=999998 overflows=0
+I (2370249) optical_test: [OPTICAL TEST] uptime_us=2370025801 series=16 generated=920 received=920 interval_us=999991 overflows=0
+I (2380249) optical_test: [OPTICAL TEST] uptime_us=2380025801 series=16 generated=930 received=930 interval_us=999997 overflows=0
+I (2390249) optical_test: [OPTICAL TEST] uptime_us=2390025801 series=16 generated=940 received=940 interval_us=1000004 overflows=0
+I (2400249) optical_test: [OPTICAL TEST] uptime_us=2400025801 series=16 generated=950 received=950 interval_us=999995 overflows=0
+I (2410249) optical_test: [OPTICAL TEST] uptime_us=2410025801 series=16 generated=960 received=960 interval_us=1000010 overflows=0
+I (2420249) optical_test: [OPTICAL TEST] uptime_us=2420025801 series=16 generated=970 received=970 interval_us=999999 overflows=0
+I (2430249) optical_test: [OPTICAL TEST] uptime_us=2430025801 series=16 generated=980 received=980 interval_us=999998 overflows=0
+I (2440249) optical_test: [OPTICAL TEST] uptime_us=2440025801 series=16 generated=990 received=990 interval_us=999991 overflows=0
+I (2450249) optical_test: [OPTICAL TEST] uptime_us=2450025801 series=16 generated=1000 received=1000 interval_us=999999 overflows=0
+RESULT series=16 rate_mHz=1000 width_us=10000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1690 rising=1416 rejected_falling=690 duplicates=964 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=999982 interval_max_us=1000020 delay_min_us=2833 delay_max_us=2868 period_min_us=1000000 period_max_us=1000003 width_min_us=10019 width_max_us=10022
+HIST edges 0-1ms=1106 1-5ms=0 5-10ms=1000 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+HIST falling 0-1ms=690 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+SAMPLES series=16: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,1450732683,0,-1,1,2864,1,102883,1
+EDGE,1450732690,0,7,1,2871,0,7,0
+EDGE,1450739993,1,7303,1,10174,0,7310,0
+EDGE,1451732679,0,992686,2,2857,1,992686,0
+EDGE,1451732685,1,6,2,2863,0,6,0
+EDGE,1451732690,0,5,2,2868,1,5,1
+EDGE,1451739993,1,7303,2,10171,0,7303,0
+EDGE,1452732676,0,992683,3,2854,1,992683,1
+EDGE,1452732682,0,6,3,2860,0,6,0
+EDGE,1452732687,0,5,3,2865,0,11,0
+EDGE,1452739994,1,7307,3,10172,0,7318,0
+EDGE,1453732676,0,992682,4,2854,1,992682,1
+EDGE,1453732682,0,6,4,2860,0,6,0
+EDGE,1453739994,1,7312,4,10172,0,7318,0
+EDGE,1454732679,0,992685,5,2857,1,992685,1
+EDGE,1454732685,0,6,5,2863,0,6,0
+EDGE,1454732690,0,5,5,2868,0,11,0
+EDGE,1454739994,1,7304,5,10172,0,7315,0
+BEGIN series=17 rate_mHz=1000 width_us=15000 count=1000
+I (2460249) optical_test: [OPTICAL TEST] uptime_us=2460025801 series=17 generated=7 received=7 interval_us=999999 overflows=0
+I (2470249) optical_test: [OPTICAL TEST] uptime_us=2470025801 series=17 generated=17 received=17 interval_us=1000004 overflows=0
+I (2480249) optical_test: [OPTICAL TEST] uptime_us=2480025801 series=17 generated=27 received=27 interval_us=1000002 overflows=0
+I (2490249) optical_test: [OPTICAL TEST] uptime_us=2490025801 series=17 generated=37 received=37 interval_us=1000002 overflows=0
+I (2500249) optical_test: [OPTICAL TEST] uptime_us=2500025801 series=17 generated=47 received=47 interval_us=1000001 overflows=0
+I (2510249) optical_test: [OPTICAL TEST] uptime_us=2510025801 series=17 generated=57 received=57 interval_us=1000007 overflows=0
+I (2520249) optical_test: [OPTICAL TEST] uptime_us=2520025801 series=17 generated=67 received=67 interval_us=1000001 overflows=0
+I (2530249) optical_test: [OPTICAL TEST] uptime_us=2530025801 series=17 generated=77 received=77 interval_us=999993 overflows=0
+I (2540249) optical_test: [OPTICAL TEST] uptime_us=2540025801 series=17 generated=87 received=87 interval_us=1000006 overflows=0
+I (2550249) optical_test: [OPTICAL TEST] uptime_us=2550025801 series=17 generated=97 received=97 interval_us=999994 overflows=0
+I (2560249) optical_test: [OPTICAL TEST] uptime_us=2560025801 series=17 generated=107 received=107 interval_us=999994 overflows=0
+I (2570249) optical_test: [OPTICAL TEST] uptime_us=2570025801 series=17 generated=117 received=117 interval_us=999991 overflows=0
+I (2580249) optical_test: [OPTICAL TEST] uptime_us=2580025801 series=17 generated=127 received=127 interval_us=999996 overflows=0
+I (2590249) optical_test: [OPTICAL TEST] uptime_us=2590025801 series=17 generated=137 received=137 interval_us=1000000 overflows=0
+I (2600249) optical_test: [OPTICAL TEST] uptime_us=2600025801 series=17 generated=147 received=147 interval_us=1000004 overflows=0
+I (2610249) optical_test: [OPTICAL TEST] uptime_us=2610025801 series=17 generated=157 received=157 interval_us=1000012 overflows=0
+I (2620249) optical_test: [OPTICAL TEST] uptime_us=2620025801 series=17 generated=167 received=167 interval_us=1000005 overflows=0
+I (2630249) optical_test: [OPTICAL TEST] uptime_us=2630025801 series=17 generated=177 received=177 interval_us=999999 overflows=0
+I (2640249) optical_test: [OPTICAL TEST] uptime_us=2640025801 series=17 generated=187 received=187 interval_us=999996 overflows=0
+I (2650249) optical_test: [OPTICAL TEST] uptime_us=2650025801 series=17 generated=197 received=197 interval_us=999999 overflows=0
+I (2660249) optical_test: [OPTICAL TEST] uptime_us=2660025801 series=17 generated=207 received=207 interval_us=999988 overflows=0
+I (2670249) optical_test: [OPTICAL TEST] uptime_us=2670025801 series=17 generated=217 received=217 interval_us=1000011 overflows=0
+I (2680249) optical_test: [OPTICAL TEST] uptime_us=2680025801 series=17 generated=227 received=227 interval_us=1000007 overflows=0
+I (2690249) optical_test: [OPTICAL TEST] uptime_us=2690025801 series=17 generated=237 received=237 interval_us=1000000 overflows=0
+I (2700249) optical_test: [OPTICAL TEST] uptime_us=2700025801 series=17 generated=247 received=247 interval_us=1000001 overflows=0
+I (2710249) optical_test: [OPTICAL TEST] uptime_us=2710025801 series=17 generated=257 received=257 interval_us=999993 overflows=0
+I (2720249) optical_test: [OPTICAL TEST] uptime_us=2720025801 series=17 generated=267 received=267 interval_us=999993 overflows=0
+I (2730249) optical_test: [OPTICAL TEST] uptime_us=2730025801 series=17 generated=277 received=277 interval_us=1000001 overflows=0
+I (2740249) optical_test: [OPTICAL TEST] uptime_us=2740025801 series=17 generated=287 received=287 interval_us=1000004 overflows=0
+I (2750249) optical_test: [OPTICAL TEST] uptime_us=2750025801 series=17 generated=297 received=297 interval_us=1000008 overflows=0
+I (2760249) optical_test: [OPTICAL TEST] uptime_us=2760025801 series=17 generated=307 received=307 interval_us=999991 overflows=0
+I (2770249) optical_test: [OPTICAL TEST] uptime_us=2770025801 series=17 generated=317 received=317 interval_us=1000002 overflows=0
+I (2780249) optical_test: [OPTICAL TEST] uptime_us=2780025801 series=17 generated=327 received=327 interval_us=1000002 overflows=0
+I (2790249) optical_test: [OPTICAL TEST] uptime_us=2790025801 series=17 generated=337 received=337 interval_us=1000007 overflows=0
+I (2800249) optical_test: [OPTICAL TEST] uptime_us=2800025801 series=17 generated=347 received=347 interval_us=999995 overflows=0
+I (2810249) optical_test: [OPTICAL TEST] uptime_us=2810025801 series=17 generated=357 received=357 interval_us=999998 overflows=0
+I (2820249) optical_test: [OPTICAL TEST] uptime_us=2820025801 series=17 generated=367 received=367 interval_us=999998 overflows=0
+I (2830249) optical_test: [OPTICAL TEST] uptime_us=2830025801 series=17 generated=377 received=377 interval_us=1000009 overflows=0
+I (2840249) optical_test: [OPTICAL TEST] uptime_us=2840025801 series=17 generated=387 received=387 interval_us=1000001 overflows=0
+I (2850249) optical_test: [OPTICAL TEST] uptime_us=2850025801 series=17 generated=397 received=397 interval_us=999994 overflows=0
+I (2860249) optical_test: [OPTICAL TEST] uptime_us=2860025801 series=17 generated=407 received=407 interval_us=1000000 overflows=0
+I (2870249) optical_test: [OPTICAL TEST] uptime_us=2870025801 series=17 generated=417 received=417 interval_us=1000004 overflows=0
+I (2880249) optical_test: [OPTICAL TEST] uptime_us=2880025801 series=17 generated=427 received=427 interval_us=999993 overflows=0
+I (2890249) optical_test: [OPTICAL TEST] uptime_us=2890025801 series=17 generated=437 received=437 interval_us=1000007 overflows=0
+I (2900249) optical_test: [OPTICAL TEST] uptime_us=2900025801 series=17 generated=447 received=447 interval_us=999993 overflows=0
+I (2910249) optical_test: [OPTICAL TEST] uptime_us=2910025801 series=17 generated=457 received=457 interval_us=1000001 overflows=0
+I (2920249) optical_test: [OPTICAL TEST] uptime_us=2920025801 series=17 generated=467 received=467 interval_us=1000001 overflows=0
+I (2930249) optical_test: [OPTICAL TEST] uptime_us=2930025801 series=17 generated=477 received=477 interval_us=1000010 overflows=0
+I (2940249) optical_test: [OPTICAL TEST] uptime_us=2940025801 series=17 generated=487 received=487 interval_us=999999 overflows=0
+I (2950249) optical_test: [OPTICAL TEST] uptime_us=2950025801 series=17 generated=497 received=497 interval_us=999997 overflows=0
+I (2960249) optical_test: [OPTICAL TEST] uptime_us=2960025801 series=17 generated=507 received=507 interval_us=999992 overflows=0
+I (2970249) optical_test: [OPTICAL TEST] uptime_us=2970025801 series=17 generated=517 received=517 interval_us=1000000 overflows=0
+I (2980249) optical_test: [OPTICAL TEST] uptime_us=2980025801 series=17 generated=527 received=527 interval_us=1000001 overflows=0
+I (2990249) optical_test: [OPTICAL TEST] uptime_us=2990025801 series=17 generated=537 received=537 interval_us=999984 overflows=0
+I (3000249) optical_test: [OPTICAL TEST] uptime_us=3000025801 series=17 generated=547 received=547 interval_us=1000000 overflows=0
+I (3010249) optical_test: [OPTICAL TEST] uptime_us=3010025801 series=17 generated=557 received=557 interval_us=999996 overflows=0
+I (3020249) optical_test: [OPTICAL TEST] uptime_us=3020025801 series=17 generated=567 received=567 interval_us=999995 overflows=0
+I (3030249) optical_test: [OPTICAL TEST] uptime_us=3030025801 series=17 generated=577 received=577 interval_us=999994 overflows=0
+I (3040249) optical_test: [OPTICAL TEST] uptime_us=3040025801 series=17 generated=587 received=587 interval_us=999993 overflows=0
+I (3050249) optical_test: [OPTICAL TEST] uptime_us=3050025801 series=17 generated=597 received=597 interval_us=1000001 overflows=0
+I (3060249) optical_test: [OPTICAL TEST] uptime_us=3060025801 series=17 generated=607 received=607 interval_us=1000001 overflows=0
+I (3070249) optical_test: [OPTICAL TEST] uptime_us=3070025801 series=17 generated=617 received=617 interval_us=999994 overflows=0
+I (3080249) optical_test: [OPTICAL TEST] uptime_us=3080025801 series=17 generated=627 received=627 interval_us=999999 overflows=0
+I (3090249) optical_test: [OPTICAL TEST] uptime_us=3090025801 series=17 generated=637 received=637 interval_us=1000004 overflows=0
+I (3100249) optical_test: [OPTICAL TEST] uptime_us=3100025801 series=17 generated=647 received=647 interval_us=999998 overflows=0
+I (3110249) optical_test: [OPTICAL TEST] uptime_us=3110025801 series=17 generated=657 received=657 interval_us=999998 overflows=0
+I (3120249) optical_test: [OPTICAL TEST] uptime_us=3120025801 series=17 generated=667 received=667 interval_us=1000006 overflows=0
+I (3130249) optical_test: [OPTICAL TEST] uptime_us=3130025801 series=17 generated=677 received=677 interval_us=999999 overflows=0
+I (3140249) optical_test: [OPTICAL TEST] uptime_us=3140025801 series=17 generated=687 received=687 interval_us=1000003 overflows=0
+I (3150249) optical_test: [OPTICAL TEST] uptime_us=3150025801 series=17 generated=697 received=697 interval_us=999989 overflows=0
+I (3160249) optical_test: [OPTICAL TEST] uptime_us=3160025801 series=17 generated=707 received=707 interval_us=999989 overflows=0
+I (3170249) optical_test: [OPTICAL TEST] uptime_us=3170025801 series=17 generated=717 received=717 interval_us=999996 overflows=0
+I (3180249) optical_test: [OPTICAL TEST] uptime_us=3180025801 series=17 generated=727 received=727 interval_us=1000003 overflows=0
+I (3190249) optical_test: [OPTICAL TEST] uptime_us=3190025801 series=17 generated=737 received=737 interval_us=1000005 overflows=0
+I (3200249) optical_test: [OPTICAL TEST] uptime_us=3200025801 series=17 generated=747 received=747 interval_us=1000006 overflows=0
+I (3210249) optical_test: [OPTICAL TEST] uptime_us=3210025801 series=17 generated=757 received=757 interval_us=999993 overflows=0
+I (3220249) optical_test: [OPTICAL TEST] uptime_us=3220025801 series=17 generated=767 received=767 interval_us=999994 overflows=0
+I (3230249) optical_test: [OPTICAL TEST] uptime_us=3230025801 series=17 generated=777 received=777 interval_us=999998 overflows=0
+I (3240249) optical_test: [OPTICAL TEST] uptime_us=3240025801 series=17 generated=787 received=787 interval_us=1000001 overflows=0
+I (3250249) optical_test: [OPTICAL TEST] uptime_us=3250025801 series=17 generated=797 received=797 interval_us=1000000 overflows=0
+I (3260249) optical_test: [OPTICAL TEST] uptime_us=3260025801 series=17 generated=807 received=807 interval_us=999986 overflows=0
+I (3270249) optical_test: [OPTICAL TEST] uptime_us=3270025801 series=17 generated=817 received=817 interval_us=1000000 overflows=0
+I (3280249) optical_test: [OPTICAL TEST] uptime_us=3280025801 series=17 generated=827 received=827 interval_us=999993 overflows=0
+I (3290249) optical_test: [OPTICAL TEST] uptime_us=3290025801 series=17 generated=837 received=837 interval_us=1000004 overflows=0
+I (3300249) optical_test: [OPTICAL TEST] uptime_us=3300025801 series=17 generated=847 received=847 interval_us=1000011 overflows=0
+I (3310249) optical_test: [OPTICAL TEST] uptime_us=3310025801 series=17 generated=857 received=857 interval_us=999991 overflows=0
+I (3320249) optical_test: [OPTICAL TEST] uptime_us=3320025801 series=17 generated=867 received=867 interval_us=1000000 overflows=0
+I (3330249) optical_test: [OPTICAL TEST] uptime_us=3330025801 series=17 generated=877 received=877 interval_us=1000009 overflows=0
+I (3340249) optical_test: [OPTICAL TEST] uptime_us=3340025801 series=17 generated=887 received=887 interval_us=1000003 overflows=0
+I (3350249) optical_test: [OPTICAL TEST] uptime_us=3350025801 series=17 generated=897 received=897 interval_us=1000011 overflows=0
+I (3360249) optical_test: [OPTICAL TEST] uptime_us=3360025801 series=17 generated=907 received=907 interval_us=1000010 overflows=0
+I (3370249) optical_test: [OPTICAL TEST] uptime_us=3370025801 series=17 generated=917 received=917 interval_us=999991 overflows=0
+I (3380249) optical_test: [OPTICAL TEST] uptime_us=3380025801 series=17 generated=927 received=927 interval_us=1000005 overflows=0
+I (3390249) optical_test: [OPTICAL TEST] uptime_us=3390025801 series=17 generated=937 received=937 interval_us=1000002 overflows=0
+I (3400249) optical_test: [OPTICAL TEST] uptime_us=3400025801 series=17 generated=947 received=947 interval_us=1000003 overflows=0
+I (3410249) optical_test: [OPTICAL TEST] uptime_us=3410025801 series=17 generated=957 received=957 interval_us=1000003 overflows=0
+I (3420249) optical_test: [OPTICAL TEST] uptime_us=3420025801 series=17 generated=967 received=967 interval_us=999998 overflows=0
+I (3430249) optical_test: [OPTICAL TEST] uptime_us=3430025801 series=17 generated=977 received=977 interval_us=1000002 overflows=0
+I (3440249) optical_test: [OPTICAL TEST] uptime_us=3440025801 series=17 generated=987 received=987 interval_us=1000006 overflows=0
+I (3450249) optical_test: [OPTICAL TEST] uptime_us=3450025801 series=17 generated=997 received=997 interval_us=999992 overflows=0
+RESULT series=17 rate_mHz=1000 width_us=15000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1677 rising=1394 rejected_falling=677 duplicates=935 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=999980 interval_max_us=1000017 delay_min_us=2821 delay_max_us=2859 period_min_us=999999 period_max_us=1000003 width_min_us=15019 width_max_us=15022
+HIST edges 0-1ms=1071 1-5ms=0 5-10ms=0 10-20ms=1000 20-30ms=0 30-50ms=0 >=50ms=999
+HIST falling 0-1ms=677 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+SAMPLES series=17: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,2453045665,0,-1,1,2846,1,102865,1
+EDGE,2453045671,0,6,1,2852,0,6,0
+EDGE,2453057994,1,12323,1,15175,0,12329,0
+EDGE,2454045659,0,987665,2,2837,1,987665,1
+EDGE,2454045665,0,6,2,2843,0,6,0
+EDGE,2454057995,1,12330,2,15173,0,12336,0
+EDGE,2455045660,0,987665,3,2838,1,987665,1
+EDGE,2455045666,0,6,3,2844,0,6,0
+EDGE,2455057994,1,12328,3,15172,0,12334,0
+EDGE,2456045664,0,987670,4,2842,1,987670,1
+EDGE,2456045671,0,7,4,2849,0,7,0
+EDGE,2456057995,1,12324,4,15173,0,12331,0
+EDGE,2457045661,0,987666,5,2839,1,987666,1
+EDGE,2457045667,0,6,5,2845,0,6,0
+EDGE,2457057995,1,12328,5,15173,0,12334,0
+BEGIN series=18 rate_mHz=1000 width_us=20000 count=1000
+I (3460249) optical_test: [OPTICAL TEST] uptime_us=3460025801 series=18 generated=5 received=5 interval_us=1000006 overflows=0
+I (3470249) optical_test: [OPTICAL TEST] uptime_us=3470025801 series=18 generated=15 received=15 interval_us=999999 overflows=0
+I (3480249) optical_test: [OPTICAL TEST] uptime_us=3480025801 series=18 generated=25 received=25 interval_us=1000012 overflows=0
+I (3490249) optical_test: [OPTICAL TEST] uptime_us=3490025801 series=18 generated=35 received=35 interval_us=1000001 overflows=0
+I (3500249) optical_test: [OPTICAL TEST] uptime_us=3500025801 series=18 generated=45 received=45 interval_us=999998 overflows=0
+I (3510249) optical_test: [OPTICAL TEST] uptime_us=3510025801 series=18 generated=55 received=55 interval_us=999995 overflows=0
+I (3520249) optical_test: [OPTICAL TEST] uptime_us=3520025801 series=18 generated=65 received=65 interval_us=999996 overflows=0
+I (3530249) optical_test: [OPTICAL TEST] uptime_us=3530025801 series=18 generated=75 received=75 interval_us=999999 overflows=0
+I (3540249) optical_test: [OPTICAL TEST] uptime_us=3540025801 series=18 generated=85 received=85 interval_us=1000000 overflows=0
+I (3550249) optical_test: [OPTICAL TEST] uptime_us=3550025801 series=18 generated=95 received=95 interval_us=1000004 overflows=0
+I (3560249) optical_test: [OPTICAL TEST] uptime_us=3560025801 series=18 generated=105 received=105 interval_us=1000015 overflows=0
+I (3570249) optical_test: [OPTICAL TEST] uptime_us=3570025801 series=18 generated=115 received=115 interval_us=999999 overflows=0
+I (3580249) optical_test: [OPTICAL TEST] uptime_us=3580025801 series=18 generated=125 received=125 interval_us=1000008 overflows=0
+I (3590249) optical_test: [OPTICAL TEST] uptime_us=3590025801 series=18 generated=135 received=135 interval_us=1000013 overflows=0
+I (3600249) optical_test: [OPTICAL TEST] uptime_us=3600025801 series=18 generated=145 received=145 interval_us=999998 overflows=0
+I (3610249) optical_test: [OPTICAL TEST] uptime_us=3610025801 series=18 generated=155 received=155 interval_us=999994 overflows=0
+I (3620249) optical_test: [OPTICAL TEST] uptime_us=3620025801 series=18 generated=165 received=165 interval_us=1000006 overflows=0
+I (3630249) optical_test: [OPTICAL TEST] uptime_us=3630025801 series=18 generated=175 received=175 interval_us=1000001 overflows=0
+I (3640249) optical_test: [OPTICAL TEST] uptime_us=3640025801 series=18 generated=185 received=185 interval_us=1000010 overflows=0
+I (3650249) optical_test: [OPTICAL TEST] uptime_us=3650025801 series=18 generated=195 received=195 interval_us=1000007 overflows=0
+I (3660249) optical_test: [OPTICAL TEST] uptime_us=3660025801 series=18 generated=205 received=205 interval_us=999997 overflows=0
+I (3670249) optical_test: [OPTICAL TEST] uptime_us=3670025801 series=18 generated=215 received=215 interval_us=1000006 overflows=0
+I (3680249) optical_test: [OPTICAL TEST] uptime_us=3680025801 series=18 generated=225 received=225 interval_us=1000000 overflows=0
+I (3690249) optical_test: [OPTICAL TEST] uptime_us=3690025801 series=18 generated=235 received=235 interval_us=999998 overflows=0
+I (3700249) optical_test: [OPTICAL TEST] uptime_us=3700025801 series=18 generated=245 received=245 interval_us=1000001 overflows=0
+I (3710249) optical_test: [OPTICAL TEST] uptime_us=3710025801 series=18 generated=255 received=255 interval_us=999989 overflows=0
+I (3720249) optical_test: [OPTICAL TEST] uptime_us=3720025801 series=18 generated=265 received=265 interval_us=999992 overflows=0
+I (3730249) optical_test: [OPTICAL TEST] uptime_us=3730025801 series=18 generated=275 received=275 interval_us=1000002 overflows=0
+I (3740249) optical_test: [OPTICAL TEST] uptime_us=3740025801 series=18 generated=285 received=285 interval_us=999997 overflows=0
+I (3750249) optical_test: [OPTICAL TEST] uptime_us=3750025801 series=18 generated=295 received=295 interval_us=1000005 overflows=0
+I (3760249) optical_test: [OPTICAL TEST] uptime_us=3760025801 series=18 generated=305 received=305 interval_us=1000002 overflows=0
+I (3770249) optical_test: [OPTICAL TEST] uptime_us=3770025801 series=18 generated=315 received=315 interval_us=999992 overflows=0
+I (3780249) optical_test: [OPTICAL TEST] uptime_us=3780025801 series=18 generated=325 received=325 interval_us=999998 overflows=0
+I (3790249) optical_test: [OPTICAL TEST] uptime_us=3790025801 series=18 generated=335 received=335 interval_us=1000001 overflows=0
+I (3800249) optical_test: [OPTICAL TEST] uptime_us=3800025801 series=18 generated=345 received=345 interval_us=1000005 overflows=0
+I (3810249) optical_test: [OPTICAL TEST] uptime_us=3810025801 series=18 generated=355 received=355 interval_us=1000003 overflows=0
+I (3820249) optical_test: [OPTICAL TEST] uptime_us=3820025801 series=18 generated=365 received=365 interval_us=1000002 overflows=0
+I (3830249) optical_test: [OPTICAL TEST] uptime_us=3830025801 series=18 generated=375 received=375 interval_us=1000005 overflows=0
+I (3840249) optical_test: [OPTICAL TEST] uptime_us=3840025801 series=18 generated=385 received=385 interval_us=1000004 overflows=0
+I (3850249) optical_test: [OPTICAL TEST] uptime_us=3850025801 series=18 generated=395 received=395 interval_us=1000006 overflows=0
+I (3860249) optical_test: [OPTICAL TEST] uptime_us=3860025801 series=18 generated=405 received=405 interval_us=1000000 overflows=0
+I (3870249) optical_test: [OPTICAL TEST] uptime_us=3870025801 series=18 generated=415 received=415 interval_us=999994 overflows=0
+I (3880249) optical_test: [OPTICAL TEST] uptime_us=3880025801 series=18 generated=425 received=425 interval_us=999996 overflows=0
+I (3890249) optical_test: [OPTICAL TEST] uptime_us=3890025801 series=18 generated=435 received=435 interval_us=999985 overflows=0
+I (3900249) optical_test: [OPTICAL TEST] uptime_us=3900025801 series=18 generated=445 received=445 interval_us=1000004 overflows=0
+I (3910249) optical_test: [OPTICAL TEST] uptime_us=3910025801 series=18 generated=455 received=455 interval_us=1000002 overflows=0
+I (3920249) optical_test: [OPTICAL TEST] uptime_us=3920025801 series=18 generated=465 received=465 interval_us=999999 overflows=0
+I (3930249) optical_test: [OPTICAL TEST] uptime_us=3930025801 series=18 generated=475 received=475 interval_us=1000004 overflows=0
+I (3940249) optical_test: [OPTICAL TEST] uptime_us=3940025801 series=18 generated=485 received=485 interval_us=1000012 overflows=0
+I (3950249) optical_test: [OPTICAL TEST] uptime_us=3950025801 series=18 generated=495 received=495 interval_us=999997 overflows=0
+I (3960249) optical_test: [OPTICAL TEST] uptime_us=3960025801 series=18 generated=505 received=505 interval_us=999998 overflows=0
+I (3970249) optical_test: [OPTICAL TEST] uptime_us=3970025801 series=18 generated=515 received=515 interval_us=1000006 overflows=0
+I (3980249) optical_test: [OPTICAL TEST] uptime_us=3980025801 series=18 generated=525 received=525 interval_us=1000001 overflows=0
+I (3990249) optical_test: [OPTICAL TEST] uptime_us=3990025801 series=18 generated=535 received=535 interval_us=999988 overflows=0
+I (4000249) optical_test: [OPTICAL TEST] uptime_us=4000025801 series=18 generated=545 received=545 interval_us=1000004 overflows=0
+I (4010249) optical_test: [OPTICAL TEST] uptime_us=4010025801 series=18 generated=555 received=555 interval_us=1000006 overflows=0
+I (4020249) optical_test: [OPTICAL TEST] uptime_us=4020025801 series=18 generated=565 received=565 interval_us=999992 overflows=0
+I (4030249) optical_test: [OPTICAL TEST] uptime_us=4030025801 series=18 generated=575 received=575 interval_us=999998 overflows=0
+I (4040249) optical_test: [OPTICAL TEST] uptime_us=4040025801 series=18 generated=585 received=585 interval_us=999998 overflows=0
+I (4050249) optical_test: [OPTICAL TEST] uptime_us=4050025801 series=18 generated=595 received=595 interval_us=1000000 overflows=0
+I (4060249) optical_test: [OPTICAL TEST] uptime_us=4060025801 series=18 generated=605 received=605 interval_us=1000016 overflows=0
+I (4070249) optical_test: [OPTICAL TEST] uptime_us=4070025801 series=18 generated=615 received=615 interval_us=1000000 overflows=0
+I (4080249) optical_test: [OPTICAL TEST] uptime_us=4080025801 series=18 generated=625 received=625 interval_us=1000002 overflows=0
+I (4090249) optical_test: [OPTICAL TEST] uptime_us=4090025801 series=18 generated=635 received=635 interval_us=1000006 overflows=0
+I (4100249) optical_test: [OPTICAL TEST] uptime_us=4100025801 series=18 generated=645 received=645 interval_us=1000009 overflows=0
+I (4110249) optical_test: [OPTICAL TEST] uptime_us=4110025801 series=18 generated=655 received=655 interval_us=1000000 overflows=0
+I (4120249) optical_test: [OPTICAL TEST] uptime_us=4120025801 series=18 generated=665 received=665 interval_us=999995 overflows=0
+I (4130249) optical_test: [OPTICAL TEST] uptime_us=4130025801 series=18 generated=675 received=675 interval_us=1000005 overflows=0
+I (4140249) optical_test: [OPTICAL TEST] uptime_us=4140025801 series=18 generated=685 received=685 interval_us=1000012 overflows=0
+I (4150249) optical_test: [OPTICAL TEST] uptime_us=4150025801 series=18 generated=695 received=695 interval_us=1000008 overflows=0
+I (4160249) optical_test: [OPTICAL TEST] uptime_us=4160025801 series=18 generated=705 received=705 interval_us=1000000 overflows=0
+I (4170249) optical_test: [OPTICAL TEST] uptime_us=4170025801 series=18 generated=715 received=715 interval_us=999999 overflows=0
+I (4180249) optical_test: [OPTICAL TEST] uptime_us=4180025801 series=18 generated=725 received=725 interval_us=999997 overflows=0
+I (4190249) optical_test: [OPTICAL TEST] uptime_us=4190025801 series=18 generated=735 received=735 interval_us=1000003 overflows=0
+I (4200249) optical_test: [OPTICAL TEST] uptime_us=4200025801 series=18 generated=745 received=745 interval_us=1000001 overflows=0
+I (4210249) optical_test: [OPTICAL TEST] uptime_us=4210025801 series=18 generated=755 received=755 interval_us=1000007 overflows=0
+I (4220249) optical_test: [OPTICAL TEST] uptime_us=4220025801 series=18 generated=765 received=765 interval_us=1000010 overflows=0
+I (4230249) optical_test: [OPTICAL TEST] uptime_us=4230025801 series=18 generated=775 received=775 interval_us=999997 overflows=0
+I (4240249) optical_test: [OPTICAL TEST] uptime_us=4240025801 series=18 generated=785 received=785 interval_us=999994 overflows=0
+I (4250249) optical_test: [OPTICAL TEST] uptime_us=4250025801 series=18 generated=795 received=795 interval_us=1000001 overflows=0
+I (4260249) optical_test: [OPTICAL TEST] uptime_us=4260025801 series=18 generated=805 received=805 interval_us=999997 overflows=0
+I (4270249) optical_test: [OPTICAL TEST] uptime_us=4270025801 series=18 generated=815 received=815 interval_us=999999 overflows=0
+I (4280249) optical_test: [OPTICAL TEST] uptime_us=4280025801 series=18 generated=825 received=825 interval_us=999985 overflows=0
+I (4290249) optical_test: [OPTICAL TEST] uptime_us=4290025801 series=18 generated=835 received=835 interval_us=999993 overflows=0
+I (4300249) optical_test: [OPTICAL TEST] uptime_us=4300025801 series=18 generated=845 received=845 interval_us=999997 overflows=0
+I (4310249) optical_test: [OPTICAL TEST] uptime_us=4310025801 series=18 generated=855 received=855 interval_us=999996 overflows=0
+I (4320249) optical_test: [OPTICAL TEST] uptime_us=4320025801 series=18 generated=865 received=865 interval_us=1000005 overflows=0
+I (4330249) optical_test: [OPTICAL TEST] uptime_us=4330025801 series=18 generated=875 received=875 interval_us=1000002 overflows=0
+I (4340249) optical_test: [OPTICAL TEST] uptime_us=4340025801 series=18 generated=885 received=885 interval_us=999995 overflows=0
+I (4350249) optical_test: [OPTICAL TEST] uptime_us=4350025801 series=18 generated=895 received=895 interval_us=1000001 overflows=0
+I (4360249) optical_test: [OPTICAL TEST] uptime_us=4360025801 series=18 generated=905 received=905 interval_us=999998 overflows=0
+I (4370249) optical_test: [OPTICAL TEST] uptime_us=4370025801 series=18 generated=915 received=915 interval_us=1000002 overflows=0
+I (4380249) optical_test: [OPTICAL TEST] uptime_us=4380025801 series=18 generated=925 received=925 interval_us=999996 overflows=0
+I (4390249) optical_test: [OPTICAL TEST] uptime_us=4390025801 series=18 generated=935 received=935 interval_us=1000000 overflows=0
+I (4400249) optical_test: [OPTICAL TEST] uptime_us=4400025801 series=18 generated=945 received=945 interval_us=999992 overflows=0
+I (4410249) optical_test: [OPTICAL TEST] uptime_us=4410025801 series=18 generated=955 received=955 interval_us=999998 overflows=0
+I (4420249) optical_test: [OPTICAL TEST] uptime_us=4420025801 series=18 generated=965 received=965 interval_us=999988 overflows=0
+I (4430249) optical_test: [OPTICAL TEST] uptime_us=4430025801 series=18 generated=975 received=975 interval_us=999998 overflows=0
+I (4440249) optical_test: [OPTICAL TEST] uptime_us=4440025801 series=18 generated=985 received=985 interval_us=999999 overflows=0
+I (4450249) optical_test: [OPTICAL TEST] uptime_us=4450025801 series=18 generated=995 received=995 interval_us=999999 overflows=0
+RESULT series=18 rate_mHz=1000 width_us=20000 generated=1000 received=1000 matched=1000 missing=0 extra=0 falling=1702 rising=1386 rejected_falling=702 duplicates=968 overflows=0 storage_overflows=0 timestamp_errors=0 timing_error=0 counter_overflow=0 dark_edges=0 dark_pulses=0 verdict=PASS
+TIMING interval_min_us=999982 interval_max_us=1000019 delay_min_us=2814 delay_max_us=2846 period_min_us=999999 period_max_us=1000003 width_min_us=20019 width_max_us=20020
+HIST edges 0-1ms=1088 1-5ms=0 5-10ms=0 10-20ms=1000 20-30ms=0 30-50ms=0 >=50ms=999
+HIST falling 0-1ms=702 1-5ms=0 5-10ms=0 10-20ms=0 20-30ms=0 30-50ms=0 >=50ms=999
+SAMPLES series=18: t_us,level,edge_dt_us,flash,flash_dt_us,previous_level,level_duration_us,accepted
+EDGE,3455350653,0,-1,1,2834,1,102853,1
+EDGE,3455350659,0,6,1,2840,0,6,0
+EDGE,3455367994,1,17335,1,20175,0,17341,0
+EDGE,3456350654,0,982660,2,2832,1,982660,1
+EDGE,3456350660,0,6,2,2838,0,6,0
+EDGE,3456367996,1,17336,2,20174,0,17342,0
+EDGE,3457350652,1,982656,3,2830,1,982656,0
+EDGE,3457350658,0,6,3,2836,1,982662,1
+EDGE,3457367997,1,17339,3,20175,0,17339,0
+EDGE,3458350649,0,982652,4,2827,1,982652,1
+EDGE,3458350656,0,7,4,2834,0,7,0
+EDGE,3458367997,1,17341,4,20175,0,17348,0
+EDGE,3459350655,0,982658,5,2833,1,982658,1
+EDGE,3459350661,0,6,5,2839,0,6,0
+EDGE,3459367996,1,17335,5,20174,0,17341,0
+DARK_FINAL edges=0 pulses=0 duration_ms=2000
+MATRIX_DONE series=18

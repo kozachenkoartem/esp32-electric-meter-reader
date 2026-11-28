@@ -1,0 +1,31 @@
+{
+  "totals": {
+    "generated": 18000,
+    "received": 18000,
+    "matched": 18000,
+    "missing": 0,
+    "extra": 0,
+    "falling": 30612,
+    "rising": 24972,
+    "rejected_falling": 12612,
+    "duplicates": 17206
+  },
+  "histogram_edges": {
+    "0-1ms": 19584,
+    "1-5ms": 0,
+    "5-10ms": 6000,
+    "10-20ms": 12000,
+    "20-30ms": 0,
+    "30-50ms": 6993,
+    ">=50ms": 10989
+  },
+  "histogram_falling": {
+    "0-1ms": 12612,
+    "1-5ms": 0,
+    "5-10ms": 0,
+    "10-20ms": 0,
+    "20-30ms": 0,
+    "30-50ms": 2253,
+    ">=50ms": 15729
+  }
+}

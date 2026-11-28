@@ -1,0 +1,27 @@
+menu "Optical bench test"
+
+config OPTICAL_DIAGNOSTICS
+    bool "Store and print edge samples after each series"
+    default y
+
+config OPTICAL_PULSES_PER_SERIES
+    int "Pulses per frequency/width series"
+    range 10 2000
+    default 1000
+
+config OPTICAL_LOW_STABLE_US
+    int "Minimum stable LOW (microseconds)"
+    range 100 5000
+    default 1000
+
+config OPTICAL_HIGH_STABLE_US
+    int "Stable HIGH required to rearm (microseconds)"
+    range 100 10000
+    default 3000
+
+config OPTICAL_MIN_START_US
+    int "Minimum interval between pulse starts (microseconds)"
+    range 1000 40000
+    default 10000
+
+endmenu
