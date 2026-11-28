@@ -9,8 +9,8 @@ reader for the LED pulses of a three-phase NEVA 303 1S0 electricity meter
 At this stage, the firmware only generates test light pulses. GPIO5 is a
 digital output and emits one active-HIGH pulse per second:
 
-- HIGH: 50 ms
-- LOW: 950 ms
+- HIGH: 333 ms
+- LOW: 667 ms
 - period: 1000 ms
 
 GPIO5 is set to LOW during startup before the FreeRTOS pulse-generator task

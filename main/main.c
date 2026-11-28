@@ -7,8 +7,8 @@
 
 static const char *const kLogTag = "test_pulse";
 static const gpio_num_t kTestLedGpio = GPIO_NUM_5;
-static const TickType_t kPulseOnDuration = pdMS_TO_TICKS(50);
-static const TickType_t kPulseOffDuration = pdMS_TO_TICKS(950);
+static const TickType_t kPulseOnDuration = pdMS_TO_TICKS(333);
+static const TickType_t kPulseOffDuration = pdMS_TO_TICKS(667);
 static const uint32_t kPulseTaskStackSize = 2048;
 static const UBaseType_t kPulseTaskPriority = 5;
 
