@@ -1,5 +1,108 @@
 menu "Optical bench test"
 
+config METER_TEST_MODE
+    bool "TEST mode (isolated storage and MQTT)"
+    default n
+
+config METER_BENCH_ENABLED
+    bool "Enable GPIO5 optical generator"
+    depends on METER_TEST_MODE
+    default n
+
+config METER_TEST_SAVE_SECONDS
+    int "TEST snapshot save interval in seconds"
+    depends on METER_TEST_MODE
+    range 1 600
+    default 600
+
+config METER_TEST_WIFI_OUTAGE
+    bool "TEST: pause station at 180s for 30s"
+    depends on METER_TEST_MODE
+    default n
+
+config METER_TEST_TRACE
+    bool "TEST: capture first GPIO4 edges with GPIO5 level"
+    depends on METER_TEST_MODE
+    default n
+
+config METER_BENCH_QUICK
+    bool "TEST: run only 20 Hz profiles"
+    depends on METER_TEST_MODE
+    default n
+
+config METER_TEST_TELEMETRY_MS
+    int "TEST publish interval, 0 for normal cadence"
+    depends on METER_TEST_MODE
+    range 0 10000
+    default 0
+
+config METER_TEST_STRESS_SECONDS
+    int "TEST stress duration, then normal 600s/60s/10s cadence (0=whole run)"
+    depends on METER_TEST_MODE
+    range 0 86400
+    default 0
+
+config METER_SERIAL_DIAGNOSTICS
+    bool "Periodic serial diagnostics"
+    default n
+
+config METER_DEVICE_ID
+    string "Logical device ID"
+    default "meter-main"
+
+config METER_ID
+    string "Logical electricity meter ID"
+    default "main"
+
+config METER_INITIAL_MWH
+    string "Initial reading in integer mWh (required for commissioning)"
+    default ""
+
+config METER_IMPULSES_PER_KWH
+    int "Impulses per kWh"
+    range 1 1000000
+    default 1600
+
+config METER_WIFI_SSID
+    string "Wi-Fi SSID (local secret config only)"
+    default ""
+
+config METER_WIFI_PASSWORD
+    string "Wi-Fi password (local secret config only)"
+    default ""
+
+config METER_WIFI_TX_POWER
+    int "Wi-Fi maximum TX power, quarter dBm (0=SDK default)"
+    range 0 80
+    default 0
+
+config METER_BENCH_START_DELAY_SECONDS
+    int "TEST generator startup delay in seconds"
+    depends on METER_TEST_MODE
+    range 2 60
+    default 2
+
+config METER_MQTT_HOST
+    string "MQTT broker hostname"
+    default ""
+
+config METER_MQTT_PORT
+    int "MQTT broker port"
+    range 1 65535
+    default 1883
+
+config METER_MQTT_USERNAME
+    string "MQTT username (local config)"
+    default ""
+
+config METER_MQTT_PASSWORD
+    string "MQTT password (local config)"
+    default ""
+
+config METER_SNTP_SERVER
+    string "Optional LAN SNTP server"
+    default ""
+
 config OPTICAL_DIAGNOSTICS
     bool "Store and print edge samples after each series"
     default y

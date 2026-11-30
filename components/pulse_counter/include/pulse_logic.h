@@ -25,3 +25,4 @@ typedef struct {
 void pulse_filter_init(pulse_filter_t *filter, pulse_filter_config_t config, int64_t now_us, int level);
 bool pulse_filter_advance(pulse_filter_t *filter, int64_t now_us, int64_t *pulse_start_us);
 bool pulse_filter_edge(pulse_filter_t *filter, int64_t now_us, int level, int64_t *pulse_start_us);
+bool pulse_filter_observe(pulse_filter_t *filter, int64_t now_us, int level, int64_t *pulse_start_us);

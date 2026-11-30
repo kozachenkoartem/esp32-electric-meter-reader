@@ -8,6 +8,21 @@ int main(void)
     const pulse_filter_config_t config = {1000, 3000, 10000};
     pulse_filter_t filter;
     int64_t start;
+    // Последний IRQ может объединиться с дребезгом. Поздний сэмпл не доказывает длительность прежнего уровня.
+    pulse_filter_init(&filter, config, 0, 1);
+    assert(!pulse_filter_observe(&filter, 3000, 1, &start));
+    assert(!pulse_filter_observe(&filter, 10000, 0, &start));
+    assert(pulse_filter_observe(&filter, 11000, 0, &start));
+    assert(start == 10000);
+    assert(!pulse_filter_observe(&filter, 15000, 1, &start));
+    assert(!pulse_filter_observe(&filter, 18000, 1, &start));
+    assert(!pulse_filter_observe(&filter, 60000, 0, &start));
+    assert(pulse_filter_observe(&filter, 61000, 0, &start));
+    pulse_filter_init(&filter, config, 0, 1);
+    assert(!pulse_filter_observe(&filter, 3000, 1, &start));
+    assert(!pulse_filter_observe(&filter, 10000, 0, &start));
+    assert(!pulse_filter_observe(&filter, 11000, 1, &start));
+    assert(!pulse_filter_observe(&filter, 20000, 1, &start));
     pulse_filter_init(&filter, config, 0, 1);
     assert(!pulse_filter_edge(&filter, 10000, 0, &start));
     assert(!pulse_filter_edge(&filter, 10006, 1, &start));

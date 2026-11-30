@@ -1,0 +1,212 @@
+#include "meter_status.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+#include "cJSON.h"
+#include "meter_state.h"
+#include "pulse_counter.h"
+#include "bench_generator.h"
+#include "device_network.h"
+#include "esp_app_desc.h"
+#include "esp_random.h"
+#include "esp_system.h"
+#include "esp_timer.h"
+#include "sdkconfig.h"
+
+static char s_boot_id[33];
+static meter_transport_reader_t s_transport_reader;
+
+void meter_status_init(void)
+{
+    unsigned char random[16];
+    esp_fill_random(random, sizeof(random));
+    for (unsigned i = 0; i < 16; ++i) snprintf(s_boot_id + i * 2, 3, "%02x", random[i]);
+}
+const char *meter_boot_id(void) { return s_boot_id; }
+const char *meter_mode(void) {
+#if CONFIG_METER_TEST_MODE
+    return "test";
+#else
+    return "production";
+#endif
+}
+const char *meter_topic_prefix(void) {
+#if CONFIG_METER_TEST_MODE
+    return "atlas/test/meter";
+#else
+    return "atlas/meter";
+#endif
+}
+void meter_status_transport(meter_transport_reader_t reader) { s_transport_reader = reader; }
+
+static void u64(cJSON *object, const char *key, uint64_t value)
+{
+    char text[21];
+    snprintf(text, sizeof(text), "%" PRIu64, value);
+    cJSON_AddStringToObject(object, key, text);
+}
+
+static void optional_uptime(cJSON *object, const char *key, int64_t value_us)
+{
+    if (value_us > 0) u64(object, key, value_us / 1000);
+    else cJSON_AddNullToObject(object, key);
+}
+
+static const char *reset_name(esp_reset_reason_t reason)
+{
+    switch (reason) {
+    case ESP_RST_POWERON: return "power_on";
+    case ESP_RST_EXT: return "external_reset";
+    case ESP_RST_SW: return "software_reset";
+    case ESP_RST_PANIC: return "panic";
+    case ESP_RST_INT_WDT: return "interrupt_watchdog";
+    case ESP_RST_TASK_WDT: return "task_watchdog";
+    case ESP_RST_WDT: return "watchdog";
+    case ESP_RST_BROWNOUT: return "brownout";
+    case ESP_RST_DEEPSLEEP: return "deep_sleep";
+    case ESP_RST_USB: return "usb_reset";
+    default: return "other";
+    }
+}
+
+bool meter_status_json(const char *kind, uint64_t connection, uint64_t sequence, char *buffer, size_t size)
+{
+    meter_snapshot_t meter;
+    pulse_counter_snapshot_t pulses;
+    device_network_snapshot_t network;
+    bench_snapshot_t bench;
+    meter_transport_snapshot_t transport = {0};
+    pulse_counter_snapshot(&pulses);
+    if (pulses.integrity_fault) meter_state_integrity_fault();
+    meter_state_snapshot(&meter);
+    device_network_snapshot(&network);
+    bench_generator_snapshot(&bench);
+    if (s_transport_reader) s_transport_reader(&transport);
+    int64_t now = esp_timer_get_time();
+    double watts, hz;
+    bool fresh = !pulses.integrity_fault && !meter.record.integrity_flags && meter.last_pulse_us && meter_power(meter.record.impulses_per_kwh, meter.last_interval_us,
+                                                    now - meter.last_pulse_us, &watts, &hz);
+    cJSON *root = cJSON_CreateObject();
+    if (!root) return false;
+    cJSON_AddNumberToObject(root, "schema_version", 1);
+    cJSON_AddStringToObject(root, "device_id", CONFIG_METER_DEVICE_ID);
+    cJSON_AddStringToObject(root, "meter_id", CONFIG_METER_ID);
+    cJSON_AddStringToObject(root, "mode", meter_mode());
+    cJSON_AddStringToObject(root, "boot_id", s_boot_id);
+    cJSON_AddStringToObject(root, "kind", kind);
+    u64(root, "connection_seq", connection);
+    u64(root, "sequence", sequence);
+    u64(root, "uptime_ms", now / 1000);
+    time_t wall = time(NULL);
+    bool synced = wall > 1700000000;
+    cJSON_AddBoolToObject(root, "clock_synced", synced);
+    if (synced) {
+        struct tm utc;
+        char text[24];
+        gmtime_r(&wall, &utc);
+        strftime(text, sizeof(text), "%Y-%m-%dT%H:%M:%SZ", &utc);
+        cJSON_AddStringToObject(root, "observed_at", text);
+    } else cJSON_AddNullToObject(root, "observed_at");
+    cJSON_AddStringToObject(root, "counter_epoch", meter.record.counter_epoch);
+    cJSON_AddBoolToObject(root, "absolute_valid", meter.absolute_valid);
+    u64(root, "pulse_total", meter.record.pulse_total);
+    u64(root, "initial_mwh", meter.record.initial_mwh);
+    cJSON_AddNumberToObject(root, "impulses_per_kwh", meter.record.impulses_per_kwh);
+    if (meter.absolute_valid) {
+        u64(root, "energy_mwh", meter.record.current_mwh);
+        char reading[40];
+        snprintf(reading, sizeof(reading), "%" PRIu64 ".%06" PRIu64, meter.record.current_mwh / 1000000, meter.record.current_mwh % 1000000);
+        cJSON_AddStringToObject(root, "energy_kwh", reading);
+    } else {
+        cJSON_AddNullToObject(root, "energy_mwh");
+        cJSON_AddNullToObject(root, "energy_kwh");
+    }
+    cJSON_AddNumberToObject(root, "energy_remainder", meter.record.remainder);
+    if (fresh) {
+        cJSON_AddNumberToObject(root, "power_w", watts);
+        cJSON_AddNumberToObject(root, "frequency_hz", hz);
+    } else {
+        cJSON_AddNullToObject(root, "power_w");
+        cJSON_AddNullToObject(root, "frequency_hz");
+    }
+    cJSON_AddStringToObject(root, "power_status", fresh ? "valid" : meter.last_interval_us ? "stale" : "insufficient_pulses");
+    if (meter.last_pulse_us) u64(root, "last_pulse_age_ms", (now - meter.last_pulse_us) / 1000);
+    else cJSON_AddNullToObject(root, "last_pulse_age_ms");
+    if (strcmp(kind, "power")) {
+        cJSON *storage = cJSON_AddObjectToObject(root, "storage");
+        cJSON_AddStringToObject(storage, "state", meter.storage_state);
+        cJSON_AddStringToObject(storage, "error", esp_err_to_name(meter.storage_error));
+        u64(storage, "saved_pulses", meter.saved_pulses);
+        u64(storage, "unsaved_pulses", meter.record.pulse_total >= meter.saved_pulses ? meter.record.pulse_total - meter.saved_pulses : 0);
+        u64(storage, "generation", meter.saved_generation);
+        u64(storage, "successful_writes", meter.save_count);
+        u64(storage, "errors", meter.storage_errors);
+        optional_uptime(storage, "last_save_uptime_ms", meter.last_save_us);
+        unsigned save_seconds = 600;
+#if CONFIG_METER_TEST_MODE
+        if (!CONFIG_METER_TEST_STRESS_SECONDS || now < (int64_t)CONFIG_METER_TEST_STRESS_SECONDS * 1000000) save_seconds = CONFIG_METER_TEST_SAVE_SECONDS;
+#endif
+        cJSON_AddNumberToObject(storage, "save_interval_seconds", save_seconds);
+        u64(storage, "last_flash_duration_us", meter.last_flash_duration_us);
+        u64(storage, "nvs_erases", meter.nvs_erases);
+        u64(storage, "max_erase_duration_us", meter.max_erase_duration_us);
+        u64(storage, "overlapped_erases", meter.overlapped_erases);
+        u64(storage, "generated_during_erases", meter.generated_during_erases);
+        u64(storage, "captured_during_erases", meter.captured_during_erases);
+        cJSON *diag = cJSON_AddObjectToObject(root, "diagnostics");
+        u64(diag, "received", pulses.accepted);
+        u64(diag, "falling", pulses.falling);
+        u64(diag, "rising", pulses.rising);
+        u64(diag, "rejected", pulses.rejected);
+        u64(diag, "repeats", pulses.repeats);
+        u64(diag, "queue_overflows", pulses.queue_overflows);
+        u64(diag, "processing_errors", pulses.timestamp_errors);
+        u64(diag, "level_mismatches", pulses.level_mismatches);
+        u64(diag, "captured_edges", pulses.captured_edges);
+        cJSON_AddNumberToObject(diag, "queue_high_water", pulses.queue_high_water);
+        cJSON_AddBoolToObject(diag, "integrity_fault", pulses.integrity_fault || meter.record.integrity_flags);
+        cJSON *wifi = cJSON_AddObjectToObject(root, "wifi");
+        cJSON_AddBoolToObject(wifi, "configured", network.configured);
+        cJSON_AddBoolToObject(wifi, "connected", network.connected);
+        cJSON_AddStringToObject(wifi, "ssid", network.ssid);
+        cJSON_AddStringToObject(wifi, "ip", network.ip);
+        if (network.connected && network.rssi < 0) cJSON_AddNumberToObject(wifi, "rssi", network.rssi);
+        else cJSON_AddNullToObject(wifi, "rssi");
+        cJSON_AddStringToObject(wifi, "state", !network.configured ? "disabled" : network.paused ? "paused" : network.connected ? "connected" : network.connecting ? "connecting" : "retry_wait");
+        cJSON_AddNumberToObject(wifi, "last_disconnect_reason", network.last_disconnect_reason);
+        u64(wifi, "reconnects", network.reconnects);
+        u64(wifi, "errors", network.errors);
+        cJSON *mqtt = cJSON_AddObjectToObject(root, "mqtt");
+        cJSON_AddBoolToObject(mqtt, "configured", transport.configured);
+        cJSON_AddBoolToObject(mqtt, "connected", transport.connected);
+        u64(mqtt, "publish_errors", transport.errors);
+        u64(mqtt, "acknowledgements", transport.acknowledgements);
+        u64(mqtt, "dropped", transport.dropped);
+        optional_uptime(mqtt, "last_publish_uptime_ms", transport.last_publish_us);
+        optional_uptime(mqtt, "last_ack_uptime_ms", transport.last_ack_us);
+        cJSON_AddNumberToObject(mqtt, "pending", transport.pending);
+        cJSON_AddStringToObject(mqtt, "atlas_persistence", "unknown");
+        cJSON *test = cJSON_AddObjectToObject(root, "bench");
+        cJSON_AddBoolToObject(test, "active", bench.active);
+        cJSON_AddBoolToObject(test, "finished", bench.finished);
+        cJSON_AddBoolToObject(test, "timing_error", bench.timing_error);
+        u64(test, "generated", bench.generated);
+        u64(test, "matched", bench.matched);
+        u64(test, "missing", bench.missing);
+        u64(test, "extra", bench.extra);
+        u64(test, "dark_pulses", bench.dark_pulses);
+        u64(test, "completed_series", bench.completed_series);
+        cJSON_AddNumberToObject(test, "rate_millihz", bench.rate_millihz);
+        cJSON_AddNumberToObject(test, "width_us", bench.width_us);
+        cJSON *system = cJSON_AddObjectToObject(root, "system");
+        cJSON_AddStringToObject(system, "firmware", esp_app_get_description()->version);
+        cJSON_AddNumberToObject(system, "reset_reason", esp_reset_reason());
+        cJSON_AddStringToObject(system, "reset_reason_name", reset_name(esp_reset_reason()));
+        cJSON_AddNumberToObject(system, "free_heap", esp_get_free_heap_size());
+        cJSON_AddNumberToObject(system, "minimum_free_heap", esp_get_minimum_free_heap_size());
+    }
+    bool ok = cJSON_PrintPreallocated(root, buffer, size, false);
+    cJSON_Delete(root);
+    return ok;
+}

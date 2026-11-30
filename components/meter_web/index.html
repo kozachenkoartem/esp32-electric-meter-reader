@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Электросчётчик</title>
+<style>
+body{font:16px system-ui;background:#101923;color:#e2edf5;margin:0;padding:20px}
+main{max-width:1100px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#mode{padding:8px;border:1px solid #ffb74d;color:#ffb74d}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+section{background:#1b2a38;border-radius:14px;padding:18px}h2{font-size:18px;margin-top:0}
+.reading{font-size:28px;font-weight:700}dl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dd{margin:0;text-align:right;overflow-wrap:anywhere}#error{color:#ffadad;min-height:24px}small{color:#b0c4d6}
+</style>
+<main>
+<header><h1>Электросчётчик</h1><strong id="mode">—</strong></header>
+<p id="error" role="status">Подключение…</p><div class="grid" id="cards"></div>
+<p><small>Только чтение · Обновление каждую секунду · MQTT PUBACK подтверждает брокер, но не запись в Atlas.</small></p>
+</main>
+<script>
+const cards = document.getElementById('cards');
+let initialized = false;
+const groups = {
+  meter: ['Показания', ['energy_kwh','кВт·ч'], ['pulse_total','Абсолютные импульсы'],
+    ['power_w','Текущая мощность, Вт'], ['frequency_hz','Частота, Гц'], ['power_status','Состояние измерения'],
+    ['last_pulse_age_ms','С последнего импульса'], ['absolute_valid','Достоверный учёт']],
+  diagnostics: ['LM393', ['received','Принято за запуск'], ['rejected','Отфильтровано'],
+    ['repeats','Повторные выборки'], ['captured_edges','Захвачено IRQ'], ['level_mismatches','Несогласования уровня'],
+    ['queue_overflows','Переполнения'], ['processing_errors','Ошибки обработки'],
+    ['queue_high_water','Максимум очереди'], ['integrity_fault','Ошибка целостности']],
+  storage: ['Хранение NVS', ['state','Состояние'], ['saved_pulses','Сохранено импульсов'],
+    ['unsaved_pulses','Несохранённые импульсы'], ['last_save_uptime_ms','Последняя запись, uptime'],
+    ['save_interval_seconds','Интервал записи, с'], ['successful_writes','Успешные записи'],
+    ['last_flash_duration_us','Длительность записи, мкс'], ['nvs_erases','Стирания страниц (TEST)'],
+    ['overlapped_erases','Стирания с захватом (TEST)'], ['errors','Ошибки'], ['error','Последняя ошибка']],
+  wifi: ['Wi-Fi', ['state','Состояние'], ['ssid','SSID'], ['ip','IP'], ['rssi','RSSI, dBm'],
+    ['reconnects','Переподключения'], ['last_disconnect_reason','Код последнего разрыва'], ['errors','Ошибки']],
+  mqtt: ['MQTT / Atlas', ['connected','Брокер подключён'], ['last_publish_uptime_ms','Публикация, uptime'],
+    ['last_ack_uptime_ms','PUBACK, uptime'], ['acknowledgements','Подтверждения'],
+    ['publish_errors','Ошибки отправки'], ['dropped','Не подтверждено/удалено'], ['pending','В ожидании'],
+    ['atlas_persistence','Сохранение в Atlas']],
+  system: ['Система', ['uptime_ms','Uptime'], ['firmware','Прошивка'], ['reset_reason_name','Причина перезапуска'],
+    ['free_heap','Свободная RAM'], ['minimum_free_heap','Минимум RAM']],
+  bench: ['Стендовый генератор', ['active','Генерация'], ['finished','Матрица завершена'],
+    ['generated','Сгенерировано'], ['matched','Сопоставлено'], ['missing','Потеряно'], ['extra','Лишние'],
+    ['dark_pulses','Импульсы вне генерации'], ['completed_series','Завершено серий'],
+    ['rate_millihz','Частота, мГц'], ['width_us','Свет, мкс'], ['timing_error','Ошибка формирования']]
+};
+const labels = {unknown:'Не подтверждено',valid:'Свежее',stale:'Нет свежих импульсов',
+  insufficient_pulses:'Нужно два импульса',connected:'Подключён',connecting:'Подключение',
+  retry_wait:'Ожидание повтора',disabled:'Не настроен',paused:'Пауза TEST'};
+function duration(value) {
+  if (typeof BigInt !== 'function') return value + ' мс';
+  const seconds = BigInt(value) / BigInt(1000), minute = BigInt(60), hour = BigInt(3600);
+  return String(seconds / hour) + ':' + String(seconds / minute % minute).padStart(2,'0') + ':' + String(seconds % minute).padStart(2,'0');
+}
+function format(key, value) {
+  if (value === null || value === undefined || value === '') return 'Нет данных';
+  if (typeof value === 'boolean') return value ? 'Да' : 'Нет';
+  if (key === 'last_pulse_age_ms') return value + ' мс';
+  if (key.endsWith('_uptime_ms') || key === 'uptime_ms' || key === 'last_pulse_age_ms') return duration(value);
+  if (key === 'power_w') return value.toFixed(1);
+  if (key === 'frequency_hz') return value.toFixed(3);
+  return labels[value] ?? value;
+}
+function show(data) {
+  if (data.schema_version !== 1) throw Error('Unsupported status');
+  if (!initialized) {
+    for (const [group, fields] of Object.entries(groups)) {
+      const section = document.createElement('section'), h = document.createElement('h2'), dl = document.createElement('dl');
+      h.textContent = fields[0]; section.append(h, dl);
+      for (const [key, label] of fields.slice(1)) {
+        const dt = document.createElement('dt'), dd = document.createElement('dd');
+        dt.textContent = label; dd.id = group + '-' + key;
+        if (key === 'energy_kwh') dd.className = 'reading';
+        dl.append(dt, dd);
+      }
+      cards.append(section);
+    }
+    initialized = true;
+  }
+  document.getElementById('mode').textContent = data.mode === 'test' ? 'TEST — НЕ РЕАЛЬНЫЕ ПОКАЗАНИЯ' : 'PRODUCTION';
+  for (const [group, fields] of Object.entries(groups)) {
+    const source = group === 'meter' ? data : group === 'system' ? {...data.system,uptime_ms:data.uptime_ms} : data[group] || {};
+    for (const [key] of fields.slice(1)) document.getElementById(group + '-' + key).textContent = format(key, source[key]);
+  }
+}
+async function update() {
+  const control = new AbortController(), timer = setTimeout(() => control.abort(), 2000);
+  try {
+    const response = await fetch('/api/v1/status', {cache:'no-store',signal:control.signal});
+    if (!response.ok) throw Error();
+    show(await response.json());
+    document.getElementById('error').textContent = '';
+  } catch {
+    document.getElementById('error').textContent = 'Нет свежих данных. Сохранены последние известные значения.';
+    for (const key of ['power_w','frequency_hz']) {
+      const element = document.getElementById('meter-' + key);
+      if (element) element.textContent = 'Нет свежего измерения';
+    }
+  } finally { clearTimeout(timer); setTimeout(update,1000); }
+}
+update();
+</script>
+</html>

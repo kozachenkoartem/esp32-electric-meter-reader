@@ -15,6 +15,7 @@ port = serial.Serial()
 port.port = args.port
 port.baudrate = 115200
 port.timeout = 0.2
+port.exclusive = True
 port.dtr = False
 port.rts = False
 port.open()

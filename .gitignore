@@ -5,3 +5,7 @@
 .vscode/
 .idea/
 __pycache__/
+/config/local.defaults
+/config/*.local.defaults
+/sdkconfig.*.local
+/build-*/

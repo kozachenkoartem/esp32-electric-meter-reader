@@ -1,0 +1,17 @@
+#pragma once
+#include <stdbool.h>
+#include <stdint.h>
+#include <stddef.h>
+typedef struct {
+    bool configured, connected;
+    uint64_t errors, acknowledgements, dropped, connection_seq;
+    int64_t last_publish_us, last_ack_us;
+    unsigned pending;
+} meter_transport_snapshot_t;
+typedef void (*meter_transport_reader_t)(meter_transport_snapshot_t *snapshot);
+void meter_status_init(void);
+const char *meter_boot_id(void);
+const char *meter_mode(void);
+const char *meter_topic_prefix(void);
+void meter_status_transport(meter_transport_reader_t reader);
+bool meter_status_json(const char *kind, uint64_t connection, uint64_t sequence, char *buffer, size_t size);
