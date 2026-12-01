@@ -3,11 +3,12 @@
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
+#include <stdatomic.h>
 #include "cJSON.h"
 #include "meter_state.h"
 #include "pulse_counter.h"
 #include "bench_generator.h"
-#include "device_network.h"
+#include "meter_network.h"
 #include "esp_app_desc.h"
 #include "esp_random.h"
 #include "esp_system.h"
@@ -15,7 +16,8 @@
 #include "sdkconfig.h"
 
 static char s_boot_id[33];
-static meter_transport_reader_t s_transport_reader;
+static _Atomic(meter_transport_reader_t) s_transport_reader;
+static _Atomic(meter_web_reader_t) s_web_reader;
 
 void meter_status_init(void)
 {
@@ -38,7 +40,8 @@ const char *meter_topic_prefix(void) {
     return "atlas/meter";
 #endif
 }
-void meter_status_transport(meter_transport_reader_t reader) { s_transport_reader = reader; }
+void meter_status_transport(meter_transport_reader_t reader) { atomic_store_explicit(&s_transport_reader,reader,memory_order_release); }
+void meter_status_web(meter_web_reader_t reader) { atomic_store_explicit(&s_web_reader,reader,memory_order_release); }
 
 static void u64(cJSON *object, const char *key, uint64_t value)
 {
@@ -74,15 +77,19 @@ bool meter_status_json(const char *kind, uint64_t connection, uint64_t sequence,
 {
     meter_snapshot_t meter;
     pulse_counter_snapshot_t pulses;
-    device_network_snapshot_t network;
+    meter_network_snapshot_t network;
     bench_snapshot_t bench;
     meter_transport_snapshot_t transport = {0};
+    meter_web_snapshot_t web = {0};
     pulse_counter_snapshot(&pulses);
     if (pulses.integrity_fault) meter_state_integrity_fault();
     meter_state_snapshot(&meter);
-    device_network_snapshot(&network);
+    meter_network_snapshot(&network);
     bench_generator_snapshot(&bench);
-    if (s_transport_reader) s_transport_reader(&transport);
+    meter_transport_reader_t transport_reader = atomic_load_explicit(&s_transport_reader,memory_order_acquire);
+    if (transport_reader) transport_reader(&transport);
+    meter_web_reader_t web_reader = atomic_load_explicit(&s_web_reader,memory_order_acquire);
+    if (web_reader) web_reader(&web);
     int64_t now = esp_timer_get_time();
     double watts, hz;
     bool fresh = !pulses.integrity_fault && !meter.record.integrity_flags && meter.last_pulse_us && meter_power(meter.record.impulses_per_kwh, meter.last_interval_us,
@@ -99,7 +106,7 @@ bool meter_status_json(const char *kind, uint64_t connection, uint64_t sequence,
     u64(root, "sequence", sequence);
     u64(root, "uptime_ms", now / 1000);
     time_t wall = time(NULL);
-    bool synced = wall > 1700000000;
+    bool synced = network.clock_synced;
     cJSON_AddBoolToObject(root, "clock_synced", synced);
     if (synced) {
         struct tm utc;
@@ -134,6 +141,12 @@ bool meter_status_json(const char *kind, uint64_t connection, uint64_t sequence,
     if (meter.last_pulse_us) u64(root, "last_pulse_age_ms", (now - meter.last_pulse_us) / 1000);
     else cJSON_AddNullToObject(root, "last_pulse_age_ms");
     if (strcmp(kind, "power")) {
+        cJSON *web_info = cJSON_AddObjectToObject(root,"web");
+        cJSON_AddBoolToObject(web_info,"available",web.available);
+        cJSON_AddStringToObject(web_info,"scheme","https");
+        cJSON_AddNumberToObject(web_info,"port",443);
+        cJSON_AddStringToObject(web_info,"path","/meter");
+        if (web.available) cJSON_AddStringToObject(web_info,"certificate_sha256",web.certificate_sha256);
         cJSON *storage = cJSON_AddObjectToObject(root, "storage");
         cJSON_AddStringToObject(storage, "state", meter.storage_state);
         cJSON_AddStringToObject(storage, "error", esp_err_to_name(meter.storage_error));
@@ -166,14 +179,18 @@ bool meter_status_json(const char *kind, uint64_t connection, uint64_t sequence,
         u64(diag, "captured_edges", pulses.captured_edges);
         cJSON_AddNumberToObject(diag, "queue_high_water", pulses.queue_high_water);
         cJSON_AddBoolToObject(diag, "integrity_fault", pulses.integrity_fault || meter.record.integrity_flags);
+        cJSON_AddBoolToObject(diag,"processing_paused",pulses.processing_paused);
+        optional_uptime(diag,"restart_cutoff_uptime_ms",pulses.restart_cutoff_us);
         cJSON *wifi = cJSON_AddObjectToObject(root, "wifi");
         cJSON_AddBoolToObject(wifi, "configured", network.configured);
         cJSON_AddBoolToObject(wifi, "connected", network.connected);
+        cJSON_AddBoolToObject(wifi,"ap_active",network.ap_active);
+        cJSON_AddStringToObject(wifi,"hostname",network.hostname);
         cJSON_AddStringToObject(wifi, "ssid", network.ssid);
         cJSON_AddStringToObject(wifi, "ip", network.ip);
         if (network.connected && network.rssi < 0) cJSON_AddNumberToObject(wifi, "rssi", network.rssi);
         else cJSON_AddNullToObject(wifi, "rssi");
-        cJSON_AddStringToObject(wifi, "state", !network.configured ? "disabled" : network.paused ? "paused" : network.connected ? "connected" : network.connecting ? "connecting" : "retry_wait");
+        cJSON_AddStringToObject(wifi, "state", !network.configured ? (network.ap_active ? "setup_ap" : "disabled") : network.paused ? "paused" : network.connected ? "connected" : network.connecting ? "connecting" : "retry_wait");
         cJSON_AddNumberToObject(wifi, "last_disconnect_reason", network.last_disconnect_reason);
         u64(wifi, "reconnects", network.reconnects);
         u64(wifi, "errors", network.errors);

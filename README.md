@@ -5,6 +5,10 @@
 энергии и NVS не зависят от доступности Wi-Fi, Mosquitto или Atlas Home.
 Сеть передаёт снимки и предоставляет локальную read-only диагностику.
 
+Provisioning, авторизация, TLS и OTA используют закреплённый подмодуль
+[`esp-device-components`](https://github.com/kozachenkoartem/esp-device-components)
+ревизии `0c50e0e81fbb4e6ec85f84f72e0b040b03310a6e`.
+
 **Статус проверки:** ядро реализовано, но интегрированный аппаратный критерий
 точного подсчёта ещё не выполнен. Под сетевой нагрузкой зарегистрированы
 пропущенные и лишние импульсы. Результаты прежнего автономного стенда
@@ -53,12 +57,14 @@ Production сохраняет изменившийся снимок раз в **
 production — `meter_prod`. Ошибки чтения/CRC/config и неопределённый commit
 не разрешают заменить историю нулём; автоматического `nvs_flash_erase` нет.
 
-Разметка сохраняет NVS `0x9000/0x6000` и PHY `0xf000/0x1000`; factory app
-начинается с `0x10000`, размер 2 МиБ. Полное стирание flash удалит историю.
+Разметка сохраняет NVS `0x9000/0x6000` и PHY `0xf000/0x1000`; новая firmware
+использует два OTA-слота. Переход со старого factory app описан ниже.
+Полное стирание flash удалит историю.
 
 ## Локальная конфигурация и сборка
 
-ESP-IDF v5.5.3, ESP32-C3 с flash 4 МиБ. Создайте приватный
+ESP-IDF v5.5.3, ESP32-C3 с flash 4 МиБ. После клонирования выполните
+`git submodule update --init --recursive`. Создайте приватный
 `config/local.defaults` по `config/local.defaults.example`, ограничьте доступ
 к файлу и замените placeholders локальными значениями. Этот файл, итоговый
 sdkconfig и build содержат секреты и не добавляются в Git.
@@ -67,12 +73,17 @@ sdkconfig и build содержат секреты и не добавляютс�
 `123456000`. Пустой baseline не является нулём: абсолютные показания останутся
 неподтверждёнными. Существующая NVS должна совпадать с commissioning metadata.
 Брокер должен иметь доступный с ESP LAN-адрес, а не loopback Atlas.
+Wi-Fi задаётся через HTTPS-панель. Bootstrap пароль администратора и пароль AP
+задаются только в приватной конфигурации; public defaults пустые. Начальный
+AP-пароль сохраняется в собственном namespace, чтобы последующие OTA-образы
+могли использовать сохранённые настройки. Начальный пароль администратора
+требует обязательной замены. Повреждённые записи не заменяются defaults.
 
 ```sh
 . /path/to/esp-idf/export.sh
 idf.py -B build-production -D SDKCONFIG=sdkconfig.production.local \
   -D 'SDKCONFIG_DEFAULTS=sdkconfig.defaults;config/local.defaults' build
-python tools/flash_build.py build-production
+python tools/migrate_managed.py build-production
 ```
 
 Для отдельного стенда создайте приватный `config/test.local.defaults` с TEST
@@ -81,12 +92,59 @@ python tools/flash_build.py build-production
 ```sh
 idf.py -B build-bench -D SDKCONFIG=sdkconfig.bench.local \
   -D 'SDKCONFIG_DEFAULTS=sdkconfig.defaults;config/test.local.defaults;config/bench.defaults' build
-python tools/flash_build.py build-bench
+python tools/migrate_managed.py build-bench
 ```
 
 `SDKCONFIG_DEFAULTS` задаёт начальные значения новой конфигурации. Существующий
 sdkconfig имеет приоритет: при изменении режима используйте отдельную пару
 sdkconfig/build и проверьте `METER_TEST_MODE` перед прошивкой.
+
+Для голой тестовой платы используйте `config/bare-test.defaults` вместо
+`config/bench.defaults`: генератор выключен, GPIO4 временно подтянут вверх.
+Этот режим проверяет управление устройством и не подтверждает приём импульсов.
+Перед оптической матрицей используйте профиль без `METER_TEST_INPUT_PULLUP`.
+
+### Первая USB-миграция и последующие OTA
+
+Новая таблица сохраняет NVS/PHY по прежним адресам; `otadata` занимает
+`0x10000/0x2000`, два app-слота — `0x60000/0x1d0000` и `0x230000/0x1d0000`.
+Регион `0x12000/0x43000` зарезервирован, полноценный event journal не включён.
+Образ должен помещаться в `0x1d0000` байт. Старый factory-layout несовместим
+с OTA: первоначальная миграция выполняется по USB на выбранной тестовой плате.
+
+`migrate_managed.py` без `--execute` только проверяет build. Для записи:
+
+```sh
+python tools/migrate_managed.py build-bench --execute --port <PORT> \
+  --backup-dir /private/outside-repository/first-migration
+```
+
+Родитель backup-каталога должен существовать; сам каталог должен быть новым.
+Инструмент проверяет ESP32-C3/4 МиБ и отключённые аппаратные security-флаги,
+создаёт приватные full-flash/NVS копии, пишет только bootloader/table/otadata/app
+и сравнивает основную NVS побайтно до запуска приложения. Копии содержат секреты
+и находятся вне Git. При ошибке проверки устройство остаётся в download mode;
+автоматического восстановления старых показаний нет.
+
+Проверяется и исходная таблица из прочитанной flash: поддерживаются известные
+factory-layout 1/2 МиБ и согласованные managed/probe-layout с прежними NVS/PHY.
+Неизвестная или несовместимая разметка не допускается к записи. Initial otadata
+должна содержать ровно два полностью стёртых сектора, чтобы не выбрать старый слот.
+
+После прерванной миграции восстановите USB download mode и повторно установите
+известный согласованный набор bootloader/table/ota_0/initial otadata. Для повреждённой
+таблицы используйте тот же build и `--recover-from <исходный-backup/manifest.json>`
+с новым backup-каталогом. Исходный manifest записывается до первой записи flash;
+recovery проверяет привязку к плате, образам и полному первоначальному backup.
+Образы сначала фиксируются в приватном `<backup>/images`; можно использовать
+этот каталог как build при recovery. Последующая пересборка исходного build не
+меняет набор, который будет записан. Backup-файлы и manifest синхронизируются
+с носителем до начала flash-записи.
+Валидную, но несовместимую разметку этот режим не обходит. Сохраняйте
+текущую NVS; старую копию нельзя восстанавливать поверх более новых показаний
+без отдельной проверки. Для обычных обновлений используйте HTTPS OTA, а не
+повторную запись таблицы и `otadata`. `flash_build.py` отказывается писать
+managed-layout без резервной копии.
 
 ## MQTT и read-only web
 
@@ -106,15 +164,39 @@ uint64 передаются десятичными строками. Epoch, boot
 история offline не накапливается в MQTT outbox. SNTP необязателен; допустим
 явно заданный локальный сервер. При отсутствии UTC сохраняется receipt time Atlas.
 
-`GET /` — встроенная адаптивная страница без CDN; `GET /api/v1/status` —
+`https://<device>/` — общая панель входа, Wi-Fi/recovery и OTA с локальными стилями.
+После настройки доступны `GET /meter` — адаптивная страница счётчика без CDN,
+и `GET /api/v1/status` —
 диагностика приёмника, показаний, NVS, Wi-Fi, MQTT, heap и TEST-стенда.
-Пароли не возвращаются. HTTP предназначен для доверенной локальной сети.
+JSON показаний и TEST-диагностики требует admin cookie-сессию после смены
+bootstrap пароля. Пароли не возвращаются. HTTPS использует индивидуальный
+self-signed сертификат, сохранённый в NVS. В MQTT state публикуются `web.scheme`,
+`web.port`, `web.path`, `web.available` и публичный `web.certificate_sha256` для
+проверки сертификата тестовым клиентом.
 Полный wire contract описан в Atlas Home `docs/mqtt-contract.md`.
+
+Management использует `meter_cfg_prod`/`meter_cfg_test`, отдельно от `meter_prod`
+и `meter_test`. Записи проходят проверку headroom общей NVS с резервом для
+счётчиков; namespace не резервирует физическую ёмкость. Ошибки записи закрывают
+соответствующую функцию до восстановления/перезапуска. KvAudit хранит только
+последнюю OTA-попытку, а не полную историю событий.
+
+Во время загрузки образа подсчёт продолжается. Перед выбором нового образа
+приёмник устанавливает барьер обработки, сохраняется и проверяется точный
+принятый снимок, дальнейшая запись счётчика временно запрещается. При отмене
+обработка очереди возобновляется; при неопределённом сохранении обновление не
+продолжается. После выбора выполняется перезапуск. Физические импульсы после
+финальной границы и во время reboot не гарантируются; история нового boot
+содержит разрыв. Rollback неисправного образа использует ограниченную best-effort
+подготовку, чтобы отказ хранения не заблокировал возврат к исправной прошивке.
 
 ## Проверки
 
 ```sh
 python3 tools/run_host_tests.py --output-dir /tmp/meter-host-tests
+cmake -S tests/managed -B /tmp/meter-managed-tests -DCMAKE_BUILD_TYPE=Debug
+cmake --build /tmp/meter-managed-tests
+ctest --test-dir /tmp/meter-managed-tests --output-on-failure
 python3 tools/check_iram.py build-bench/esp32-electric-meter-reader.elf --bench
 ```
 
@@ -124,11 +206,13 @@ cadence, завершение stress-режима и события сетево
 испытание реального IRQ/радио/flash. IRAM checker проверяет выбранные символы;
 транзитивные вызовы и данные дополнительно требуют проверки ELF/disassembly.
 
-GitHub Actions (`.github/workflows/unit-tests.yml`) запускает этот host runner
-на Ubuntu 24.04 / Python 3.12 при push, pull request и ручном запуске.
+GitHub Actions (`.github/workflows/unit-tests.yml`) запускает host runner и
+managed CMake-тесты на Ubuntu 24.04 / Python 3.12 при push, pull request и вручную.
+Для host JSON-тестов нужен `libcjson-dev` либо исходники cJSON из ESP-IDF.
+Отдельная матрица собирает production/TEST в закреплённом контейнере IDF5.5.3.
 Ошибки ASan/UBSan завершают job с ошибкой. ESP-IDF, плата и credentials для
-этих тестов не нужны; сборка firmware, IRAM checker и физические испытания
-в этот workflow не входят.
+host-тестов не нужны. IRAM checker и физические испытания остаются отдельными
+проверками; CI-сборки не содержат рабочих credentials.
 
 Текущий GPTimer-стенд запускает 12 серий: 20 / 18,4 / 10 / 1 Гц ×
 10 / 15 / 20 мс, по 1000 импульсов, около 61 минуты. GPIO5 управляется

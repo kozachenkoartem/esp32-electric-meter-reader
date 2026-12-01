@@ -1,0 +1,8 @@
+# Изолированный тест: стирается только nvs_probe, основные NVS/PHY сохраняются.
+nvs,data,nvs,0x9000,0x6000
+phy_init,data,phy,0xf000,0x1000
+otadata,data,ota,0x10000,0x2000
+nvs_probe,data,nvs,0x12000,0x6000
+reserved,data,0x40,0x18000,0x3d000
+ota_0,app,ota_0,0x60000,0x1d0000
+ota_1,app,ota_1,0x230000,0x1d0000

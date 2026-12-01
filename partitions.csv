@@ -1,4 +1,7 @@
 # Имя, тип, подтип, смещение, размер
 nvs,data,nvs,0x9000,0x6000
 phy_init,data,phy,0xf000,0x1000
-factory,app,factory,0x10000,2M
+otadata,data,ota,0x10000,0x2000
+audit,data,0x40,0x12000,0x43000
+ota_0,app,ota_0,0x60000,0x1d0000
+ota_1,app,ota_1,0x230000,0x1d0000

@@ -1,0 +1,85 @@
+extern "C" {
+#include "meter_status.h"
+#include "meter_state.h"
+#include "meter_network.h"
+#include "pulse_counter.h"
+#include "bench_generator.h"
+#include "esp_app_desc.h"
+#include "esp_system.h"
+}
+#include "cJSON.h"
+#include <cassert>
+#include <cstdio>
+#include <cstring>
+#include <limits>
+
+namespace {
+meter_snapshot_t meter;
+pulse_counter_snapshot_t pulses;
+meter_network_snapshot_t network;
+bench_snapshot_t bench;
+template<size_t N> void fill(char (&value)[N],char character) { memset(value,character,N-1);value[N-1]=0; }
+const char* text(cJSON* object,const char* key) { const auto* item=cJSON_GetObjectItemCaseSensitive(object,key);assert(cJSON_IsString(item));return item->valuestring; }
+void transport(meter_transport_snapshot_t* out) {
+    *out={true,true,UINT64_MAX,UINT64_MAX,UINT64_MAX,UINT64_MAX,1,1,std::numeric_limits<unsigned>::max()};
+}
+void web(meter_web_snapshot_t* out) { out->available=true;fill(out->certificate_sha256,'a'); }
+}
+extern "C" void meter_state_snapshot(meter_snapshot_t* out) { *out=meter; }
+extern "C" void meter_state_integrity_fault() { meter.record.integrity_flags|=4;meter.absolute_valid=false; }
+extern "C" void pulse_counter_snapshot(pulse_counter_snapshot_t* out) { *out=pulses; }
+extern "C" void meter_network_snapshot(meter_network_snapshot_t* out) { *out=network; }
+extern "C" void bench_generator_snapshot(bench_snapshot_t* out) { *out=bench; }
+extern "C" int64_t esp_timer_get_time() { return 1000000; }
+extern "C" void esp_fill_random(void* out,size_t size) { memset(out,7,size); }
+extern "C" const char* esp_err_to_name(esp_err_t) { return "ESP_OK"; }
+extern "C" const esp_app_desc_t* esp_app_get_description() { static const esp_app_desc_t value{"0.1.0-test"};return &value; }
+extern "C" esp_reset_reason_t esp_reset_reason() { return ESP_RST_POWERON; }
+extern "C" size_t esp_get_free_heap_size() { return 123456; }
+extern "C" size_t esp_get_minimum_free_heap_size() { return 65432; }
+
+int main()
+{
+    fill(meter.record.device_id,'d');fill(meter.record.meter_id,'m');fill(meter.record.counter_epoch,'c');
+    meter.record.pulse_total=meter.record.current_mwh=UINT64_MAX;
+    meter.record.impulses_per_kwh=1000000;
+    meter.absolute_valid=true;
+    strcpy(meter.storage_state,"READY");
+    meter.saved_pulses=meter.saved_generation=meter.save_count=meter.storage_errors=UINT64_MAX;
+    meter.nvs_erases=meter.overlapped_erases=meter.generated_during_erases=meter.captured_during_erases=UINT64_MAX;
+    meter.last_flash_duration_us=meter.max_erase_duration_us=INT64_MAX;
+    meter.last_pulse_us=900000;meter.last_interval_us=10000;
+    pulses.accepted=pulses.falling=pulses.rising=pulses.repeats=pulses.rejected=pulses.captured_edges=UINT64_MAX;
+    pulses.queue_overflows=pulses.timestamp_errors=pulses.level_mismatches=UINT64_MAX;
+    pulses.queue_high_water=512;
+    network.connected=network.configured=true;network.rssi=-55;
+    fill(network.ssid,'s');network.ssid[3]='"';network.ssid[4]='\\';
+    strcpy(network.ip,"192.0.2.5");fill(network.hostname,'h');
+    network.reconnects=network.errors=UINT64_MAX;
+    bench.generated=bench.matched=bench.missing=bench.extra=bench.dark_pulses=UINT64_MAX;
+    bench.rate_millihz=20000;bench.width_us=20000;bench.completed_series=12;
+    meter_status_init();meter_status_transport(transport);meter_status_web(web);
+    char buffer[4096];
+    assert(meter_status_json("status",UINT64_MAX,UINT64_MAX,buffer,sizeof(buffer)));
+    std::printf("Maximum status fixture: %zu / %zu bytes\n",strlen(buffer),sizeof(buffer));
+    auto* root=cJSON_Parse(buffer);assert(root);
+    assert(strcmp(text(root,"pulse_total"),"18446744073709551615")==0);
+    assert(strcmp(text(root,"energy_mwh"),"18446744073709551615")==0);
+    assert(strcmp(text(root,"energy_kwh"),"18446744073709.551615")==0);
+    assert(strcmp(text(root,"sequence"),"18446744073709551615")==0);
+    auto* wifi=cJSON_GetObjectItemCaseSensitive(root,"wifi");assert(strcmp(text(wifi,"ssid"),network.ssid)==0);
+    auto* web_info=cJSON_GetObjectItemCaseSensitive(root,"web");assert(strcmp(text(web_info,"scheme"),"https")==0);
+    assert(cJSON_IsNull(cJSON_GetObjectItemCaseSensitive(root,"observed_at")));
+    assert(!strstr(buffer,"password")&&!strstr(buffer,"private_key")&&!strstr(buffer,"verifier"));
+    cJSON_Delete(root);
+    assert(!meter_status_json("status",1,1,buffer,16));
+    assert(meter_status_json("power",1,1,buffer,sizeof(buffer)));
+    root=cJSON_Parse(buffer);assert(root&&!cJSON_GetObjectItemCaseSensitive(root,"web"));cJSON_Delete(root);
+    pulses.integrity_fault=true;
+    assert(meter_status_json("status",1,1,buffer,sizeof(buffer)));
+    root=cJSON_Parse(buffer);assert(root);
+    assert(cJSON_IsFalse(cJSON_GetObjectItemCaseSensitive(root,"absolute_valid")));
+    assert(cJSON_IsNull(cJSON_GetObjectItemCaseSensitive(root,"energy_mwh")));
+    assert(cJSON_IsNull(cJSON_GetObjectItemCaseSensitive(root,"power_w")));
+    cJSON_Delete(root);
+}

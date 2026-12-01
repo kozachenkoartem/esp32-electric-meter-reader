@@ -1,4 +1,7 @@
 #pragma once
+typedef void *TaskHandle_t;
+unsigned ulTaskNotifyTake(int clear, unsigned ticks);
+void xTaskNotifyGive(TaskHandle_t task);
 #include <stddef.h>
 void vTaskDelay(unsigned ticks);
 void vTaskDelete(void *task);

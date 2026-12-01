@@ -4,6 +4,31 @@ config METER_TEST_MODE
     bool "TEST mode (isolated storage and MQTT)"
     default n
 
+config METER_TEST_INPUT_PULLUP
+    bool "TEST: hold an unconnected GPIO4 high on the bare board"
+    depends on METER_TEST_MODE
+    default n
+
+config METER_HOSTNAME
+    string "Management hostname"
+    default "meter-main"
+
+config METER_AP_SSID
+    string "Setup and recovery AP name"
+    default "Meter-Setup"
+
+config METER_AP_PASSWORD
+    string "Initial recovery AP password (local config only)"
+    default ""
+
+config METER_ADMIN_USERNAME
+    string "Management administrator username"
+    default "operator"
+
+config METER_BOOTSTRAP_PASSWORD
+    string "Initial administrator password (local config only)"
+    default ""
+
 config METER_BENCH_ENABLED
     bool "Enable GPIO5 optical generator"
     depends on METER_TEST_MODE
@@ -14,11 +39,6 @@ config METER_TEST_SAVE_SECONDS
     depends on METER_TEST_MODE
     range 1 600
     default 600
-
-config METER_TEST_WIFI_OUTAGE
-    bool "TEST: pause station at 180s for 30s"
-    depends on METER_TEST_MODE
-    default n
 
 config METER_TEST_TRACE
     bool "TEST: capture first GPIO4 edges with GPIO5 level"
@@ -62,19 +82,6 @@ config METER_IMPULSES_PER_KWH
     int "Impulses per kWh"
     range 1 1000000
     default 1600
-
-config METER_WIFI_SSID
-    string "Wi-Fi SSID (local secret config only)"
-    default ""
-
-config METER_WIFI_PASSWORD
-    string "Wi-Fi password (local secret config only)"
-    default ""
-
-config METER_WIFI_TX_POWER
-    int "Wi-Fi maximum TX power, quarter dBm (0=SDK default)"
-    range 0 80
-    default 0
 
 config METER_BENCH_START_DELAY_SECONDS
     int "TEST generator startup delay in seconds"

@@ -3,17 +3,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Электросчётчик</title>
+<link rel="stylesheet" href="/device/style.css">
 <style>
-body{font:16px system-ui;background:#101923;color:#e2edf5;margin:0;padding:20px}
+body{font:16px system-ui;background:var(--device-background);color:var(--device-text);max-width:none;margin:0;padding:20px}
 main{max-width:1100px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #mode{padding:8px;border:1px solid #ffb74d;color:#ffb74d}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-section{background:#1b2a38;border-radius:14px;padding:18px}h2{font-size:18px;margin-top:0}
+section{border:1px solid var(--device-border);border-radius:14px;padding:18px;margin:0}h2{font-size:18px;margin-top:0}
 .reading{font-size:28px;font-weight:700}dl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 dd{margin:0;text-align:right;overflow-wrap:anywhere}#error{color:#ffadad;min-height:24px}small{color:#b0c4d6}
 </style>
 <main>
 <header><h1>Электросчётчик</h1><strong id="mode">—</strong></header>
+<p><a href="/" target="_blank" rel="noopener noreferrer">Вход и настройка устройства</a></p>
 <p id="error" role="status">Подключение…</p><div class="grid" id="cards"></div>
 <p><small>Только чтение · Обновление каждую секунду · MQTT PUBACK подтверждает брокер, но не запись в Atlas.</small></p>
 </main>
@@ -89,11 +91,12 @@ async function update() {
   const control = new AbortController(), timer = setTimeout(() => control.abort(), 2000);
   try {
     const response = await fetch('/api/v1/status', {cache:'no-store',signal:control.signal});
+    if (response.status === 401 || response.status === 403) throw Error('login');
     if (!response.ok) throw Error();
     show(await response.json());
     document.getElementById('error').textContent = '';
-  } catch {
-    document.getElementById('error').textContent = 'Нет свежих данных. Сохранены последние известные значения.';
+  } catch (error) {
+    document.getElementById('error').textContent = error.message === 'login' ? 'Требуется вход через панель настройки устройства.' : 'Нет свежих данных. Сохранены последние известные значения.';
     for (const key of ['power_w','frequency_hz']) {
       const element = document.getElementById('meter-' + key);
       if (element) element.textContent = 'Нет свежего измерения';

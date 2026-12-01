@@ -2,6 +2,9 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 enum { METER_RECORD_BYTES = 256, METER_ID_BYTES = 65, METER_EPOCH_BYTES = 33 };
 typedef struct {
@@ -17,3 +20,6 @@ bool meter_energy(uint64_t initial, uint64_t pulses, uint32_t constant, uint64_t
 bool meter_power(uint32_t constant, int64_t interval_us, int64_t age_us, double *watts, double *hz);
 bool meter_record_encode(const meter_record_t *record, unsigned char blob[METER_RECORD_BYTES]);
 bool meter_record_decode(const unsigned char *blob, size_t size, meter_record_t *record);
+#ifdef __cplusplus
+}
+#endif

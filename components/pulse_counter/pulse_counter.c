@@ -1,5 +1,6 @@
 #include "pulse_counter.h"
 #include "pulse_logic.h"
+#include "pulse_restart_control.h"
 #include "driver/gpio.h"
 #include "esp_attr.h"
 #include "esp_intr_alloc.h"
@@ -18,6 +19,8 @@ static DRAM_ATTR pulse_counter_snapshot_t s_stats;
 static StaticTask_t s_task_control;
 static StackType_t s_stack[kStackBytes / sizeof(StackType_t)];
 static pulse_counter_callback_t s_callback;
+static TaskHandle_t s_receiver_task;
+static pulse_restart_control_t s_restart;
 #if CONFIG_METER_TEST_TRACE
 static DRAM_ATTR pulse_trace_t s_trace[512];
 static DRAM_ATTR unsigned s_trace_count;
@@ -61,6 +64,15 @@ static void receiver(void *arg)
     pulse_filter_init(&filter, config, esp_timer_get_time(), gpio_get_level(kInput));
     edge_t edge;
     while (true) {
+        // Барьер расположен между завершённым callback и чтением следующего события.
+        portENTER_CRITICAL(&s_lock);
+        if (s_restart.phase == PULSE_PAUSE_REQUESTED && pulse_restart_acknowledge(&s_restart,s_restart.generation)) {
+            s_stats.processing_paused = true;
+            s_stats.restart_cutoff_us = esp_timer_get_time();
+        }
+        bool paused = s_restart.phase == PULSE_PAUSED;
+        portEXIT_CRITICAL(&s_lock);
+        if (paused) { ulTaskNotifyTake(pdTRUE,portMAX_DELAY); continue; }
         bool got_edge = xQueueReceive(s_queue, &edge, pdMS_TO_TICKS(1)) == pdPASS;
         bool accepted = false;
         int64_t start_us = 0;
@@ -110,19 +122,63 @@ esp_err_t pulse_counter_start(pulse_counter_callback_t callback)
 {
     s_callback = callback;
     const gpio_config_t config = {.pin_bit_mask = 1ULL << kInput, .mode = GPIO_MODE_INPUT,
-        .pull_up_en = GPIO_PULLUP_DISABLE, .pull_down_en = GPIO_PULLDOWN_DISABLE, .intr_type = GPIO_INTR_DISABLE};
+#if CONFIG_METER_TEST_MODE && CONFIG_METER_TEST_INPUT_PULLUP
+        .pull_up_en = GPIO_PULLUP_ENABLE,
+#else
+        .pull_up_en = GPIO_PULLUP_DISABLE,
+#endif
+        .pull_down_en = GPIO_PULLDOWN_DISABLE, .intr_type = GPIO_INTR_DISABLE};
     esp_err_t error = gpio_config(&config);
     if (error != ESP_OK) return error;
     s_queue = xQueueCreateStatic(kQueueLength, sizeof(edge_t), s_queue_storage, &s_queue_control);
     if (!s_queue) return ESP_ERR_NO_MEM;
     // Приём короткого LOW должен опережать Wi-Fi driver task (приоритет 23).
-    if (!xTaskCreateStatic(receiver, "pulse_receiver", sizeof(s_stack), NULL, configMAX_PRIORITIES - 1, s_stack, &s_task_control)) return ESP_ERR_NO_MEM;
+    s_receiver_task = xTaskCreateStatic(receiver, "pulse_receiver", sizeof(s_stack), NULL, configMAX_PRIORITIES - 1, s_stack, &s_task_control);
+    if (!s_receiver_task) return ESP_ERR_NO_MEM;
     error = gpio_install_isr_service(ESP_INTR_FLAG_IRAM);
     if (error != ESP_OK) return error;
     error = gpio_isr_handler_add(kInput, pulse_input_isr, NULL);
     if (error != ESP_OK) return error;
     error = gpio_set_intr_type(kInput, GPIO_INTR_ANYEDGE);
     return error == ESP_OK ? gpio_intr_enable(kInput) : error;
+}
+
+esp_err_t pulse_counter_pause_for_restart(uint32_t timeout_ms, uint32_t *ticket)
+{
+    if (!ticket || !timeout_ms) return ESP_ERR_INVALID_ARG;
+    *ticket = 0;
+    if (!s_receiver_task) return ESP_ERR_INVALID_STATE;
+    uint32_t request = 0;
+    portENTER_CRITICAL(&s_lock);
+    bool granted = pulse_restart_request(&s_restart,&request);
+    portEXIT_CRITICAL(&s_lock);
+    if (!granted) return ESP_ERR_INVALID_STATE;
+    const int64_t deadline = esp_timer_get_time() + (int64_t)timeout_ms * 1000;
+    xTaskNotifyGive(s_receiver_task);
+    for (;;) {
+        const int64_t now = esp_timer_get_time();
+        portENTER_CRITICAL(&s_lock);
+        bool acknowledged = pulse_restart_paused(&s_restart,request);
+        if (now >= deadline) {
+            pulse_restart_cancel(&s_restart,request);
+            s_stats.processing_paused = s_restart.phase == PULSE_PAUSED;
+            portEXIT_CRITICAL(&s_lock);
+            xTaskNotifyGive(s_receiver_task);
+            return ESP_ERR_TIMEOUT;
+        }
+        portEXIT_CRITICAL(&s_lock);
+        if (acknowledged) { *ticket = request; return ESP_OK; }
+        vTaskDelay(pdMS_TO_TICKS(1));
+    }
+}
+
+void pulse_counter_resume_after_failed_restart(uint32_t ticket)
+{
+    portENTER_CRITICAL(&s_lock);
+    pulse_restart_cancel(&s_restart,ticket);
+    s_stats.processing_paused = s_restart.phase == PULSE_PAUSED;
+    portEXIT_CRITICAL(&s_lock);
+    if (s_receiver_task) xTaskNotifyGive(s_receiver_task);
 }
 
 void pulse_counter_snapshot(pulse_counter_snapshot_t *snapshot)

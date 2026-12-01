@@ -24,8 +24,45 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          submodules: recursive
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Run C and Python host tests
         run: python tools/run_host_tests.py
+      - name: Run managed adapter and shared network tests
+        run: |
+          sudo apt-get update && sudo apt-get install -y libcjson-dev
+          cmake -S tests/managed -B build-host -DCMAKE_BUILD_TYPE=Debug
+          cmake --build build-host --parallel
+          ctest --test-dir build-host --output-on-failure --no-tests=error
+
+  firmware-build:
+    name: ESP32-C3 (${{ matrix.mode }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [production, test]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - name: Build with ESP-IDF 5.5.3
+        run: >-
+          docker run --rm -v "$GITHUB_WORKSPACE:/project" -w /project
+          espressif/idf:v5.5.3@sha256:8ccd4d2ce413889c6c2bba57e986c670302094efb91c913c6091152e317a7805
+          idf.py -B build-ci-${{ matrix.mode }}
+          -D SDKCONFIG=/project/build-ci-${{ matrix.mode }}/sdkconfig
+          -D 'SDKCONFIG_DEFAULTS=sdkconfig.defaults;config/ci-${{ matrix.mode }}.defaults'
+          build
+      - name: Check planned OTA slot capacity
+        run: >-
+          python3 -c 'from pathlib import Path;
+          MAX_IMAGE_BYTES = 0x1d0000;
+          image = Path("build-ci-${{ matrix.mode }}/esp32-electric-meter-reader.bin");
+          size = image.stat().st_size;
+          print(f"Application: {size} bytes, OTA capacity: {MAX_IMAGE_BYTES} bytes");
+          raise SystemExit(0 if 0 < size <= MAX_IMAGE_BYTES else 1)'

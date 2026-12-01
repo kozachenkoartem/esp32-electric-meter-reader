@@ -1,6 +1,6 @@
 #include "meter_telemetry.h"
 #include "meter_status.h"
-#include "device_network.h"
+#include "meter_network.h"
 #include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
@@ -96,8 +96,8 @@ static void telemetry_task(void *arg)
                 }
             }
         }
-        device_network_snapshot_t network;
-        device_network_snapshot(&network);
+        meter_network_snapshot_t network;
+        meter_network_snapshot(&network);
         bool recreate, announce;
         portENTER_CRITICAL(&s_lock);
         recreate = s_recreate || !network.connected;
