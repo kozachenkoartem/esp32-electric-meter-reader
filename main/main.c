@@ -34,7 +34,7 @@ void app_main(void)
     meter_status_init();
     esp_err_t storage_error = meter_storage_initialize();
     if (storage_error != ESP_OK) { meter_ota_fail(); ESP_LOGE("meter", "NVS initialization failed: %s", esp_err_to_name(storage_error)); }
-    if (configured) ESP_ERROR_CHECK(meter_storage_start(true));
+    ESP_ERROR_CHECK(meter_storage_start(configured));
     esp_err_t network_error = entropy_error == ESP_OK ? meter_network_start() : entropy_error;
     if (network_error != ESP_OK) ESP_LOGE("meter", "Network initialization failed: %s", esp_err_to_name(network_error));
     if (network_error == ESP_OK) meter_ota_ready(METER_OTA_NETWORK);

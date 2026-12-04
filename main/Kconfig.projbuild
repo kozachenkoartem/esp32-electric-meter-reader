@@ -4,8 +4,35 @@ config METER_TEST_MODE
     bool "TEST mode (isolated storage and MQTT)"
     default n
 
+config METER_FIRMWARE_RELEASE
+    int "Monotonic meter firmware release"
+    range 1 2147483647
+    default 3
+
+config METER_NETWORK_EVENTS_ENABLED
+    bool "Record stable network transitions"
+    default y if METER_TEST_MODE
+    default n
+
+config METER_NETWORK_SETTLE_MS
+    int "Network transition settle time in milliseconds"
+    depends on METER_NETWORK_EVENTS_ENABLED
+    range 1000 300000
+    default 10000
+
+config METER_NETWORK_EVENT_INTERVAL_MS
+    int "Minimum network event interval in milliseconds"
+    depends on METER_NETWORK_EVENTS_ENABLED
+    range 1000 3600000
+    default 60000
+
 config METER_TEST_INPUT_PULLUP
     bool "TEST: hold an unconnected GPIO4 high on the bare board"
+    depends on METER_TEST_MODE
+    default n
+
+config METER_TEST_UNCOMMISSIONED
+    bool "TEST: require explicit first meter reading"
     depends on METER_TEST_MODE
     default n
 
@@ -75,7 +102,7 @@ config METER_ID
     default "main"
 
 config METER_INITIAL_MWH
-    string "Initial reading in integer mWh (required for commissioning)"
+    string "Legacy initial reading in integer mWh (for restoring MTR1)"
     default ""
 
 config METER_IMPULSES_PER_KWH

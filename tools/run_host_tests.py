@@ -16,6 +16,7 @@ cases = {
     "pulse_logic": ["-Icomponents/pulse_counter/include", "tests/pulse_logic_test.c", "components/pulse_counter/pulse_logic.c", "components/pulse_counter/pulse_observer.c"],
     "pulse_restart": ["-Icomponents/pulse_counter/include", "tests/pulse_restart_test.c", "components/pulse_counter/pulse_restart_control.c"],
     "meter_math": ["-Icomponents/meter_state/include", "tests/meter_math_test.c", "components/meter_state/meter_math.c", "-lm"],
+    "meter_correction": ["-Itests/stubs", "-Icomponents/meter_state/include", "tests/meter_correction_test.c", "components/meter_state/meter_correction.c", "components/meter_state/meter_math.c", "-lm"],
     "meter_storage": ["-Itests/stubs", "-Icomponents/meter_state/include", "-Icomponents/meter_storage/include", "-Icomponents/meter_persistence/include", "tests/meter_storage_test.c", "components/meter_state/meter_math.c", "components/meter_state/meter_state.c", "components/meter_storage/meter_storage.c", "-lm"],
 }
 cases["meter_storage_production"] = ["-DHOST_PRODUCTION", *cases["meter_storage"]]

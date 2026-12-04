@@ -33,7 +33,7 @@ extern "C" void bench_generator_snapshot(bench_snapshot_t* out) { *out=bench; }
 extern "C" int64_t esp_timer_get_time() { return 1000000; }
 extern "C" void esp_fill_random(void* out,size_t size) { memset(out,7,size); }
 extern "C" const char* esp_err_to_name(esp_err_t) { return "ESP_OK"; }
-extern "C" const esp_app_desc_t* esp_app_get_description() { static const esp_app_desc_t value{"0.1.0-test"};return &value; }
+extern "C" const esp_app_desc_t* esp_app_get_description() { static const esp_app_desc_t value{"0.1.0-test",{}};return &value; }
 extern "C" esp_reset_reason_t esp_reset_reason() { return ESP_RST_POWERON; }
 extern "C" size_t esp_get_free_heap_size() { return 123456; }
 extern "C" size_t esp_get_minimum_free_heap_size() { return 65432; }
@@ -73,13 +73,49 @@ int main()
     assert(!strstr(buffer,"password")&&!strstr(buffer,"private_key")&&!strstr(buffer,"verifier"));
     cJSON_Delete(root);
     assert(!meter_status_json("status",1,1,buffer,16));
+    meter.record.record_version=METER_RECORD_VERSION_CORRECTION;
+    meter.record.correction.revision=UINT64_MAX;
+    meter.record.correction.boot_sequence=UINT64_MAX;
     assert(meter_status_json("power",1,1,buffer,sizeof(buffer)));
-    root=cJSON_Parse(buffer);assert(root&&!cJSON_GetObjectItemCaseSensitive(root,"web"));cJSON_Delete(root);
+    root=cJSON_Parse(buffer);assert(root&&!cJSON_GetObjectItemCaseSensitive(root,"web"));
+    assert(strcmp(text(root,"correction_revision"),"18446744073709551615")==0);
+    assert(strcmp(text(root,"correction_boot_sequence"),"18446744073709551615")==0);cJSON_Delete(root);
+    auto& receipt=meter.record.correction;
+    receipt.kind=METER_CORRECTION_READING;receipt.previous_valid=true;receipt.previous_mwh=UINT64_MAX;
+    receipt.requested_mwh=0;receipt.previous_k=1600;receipt.requested_k=1000000;
+    receipt.cutoff_uptime_us=UINT64_MAX;receipt.timestamp_valid=false;receipt.pending=false;
+    fill(receipt.operation_id,'a');fill(receipt.previous_epoch,'b');fill(receipt.origin_boot_id,'c');
+    assert(meter_status_json("state",1,1,buffer,sizeof(buffer)));
+    root=cJSON_Parse(buffer);assert(root);
+    auto* correction=cJSON_GetObjectItemCaseSensitive(root,"correction");assert(cJSON_IsObject(correction));
+    assert(strcmp(text(correction,"outcome"),"completed")==0);
+    assert(strcmp(text(correction,"previous_mwh"),"18446744073709551615")==0);
+    assert(strcmp(text(correction,"requested_mwh"),"0")==0);
+    assert(strcmp(text(correction,"cutoff_uptime_us"),"18446744073709551615")==0);
+    assert(cJSON_IsNull(cJSON_GetObjectItemCaseSensitive(correction,"timestamp_ms")));
+    cJSON_Delete(root);
+    meter.record.integrity_flags=METER_INTEGRITY_CORRECTION_UNCERTAIN;
+    assert(meter_status_json("state",1,1,buffer,sizeof(buffer)));
+    root=cJSON_Parse(buffer);assert(root);correction=cJSON_GetObjectItemCaseSensitive(root,"correction");
+    assert(strcmp(text(correction,"outcome"),"uncertain")==0);cJSON_Delete(root);
+    meter.record.integrity_flags=0;
+    receipt.pending=true;
+    assert(meter_status_json("state",1,1,buffer,sizeof(buffer)));
+    root=cJSON_Parse(buffer);assert(root&&!cJSON_GetObjectItemCaseSensitive(root,"correction"));cJSON_Delete(root);
     pulses.integrity_fault=true;
     assert(meter_status_json("status",1,1,buffer,sizeof(buffer)));
     root=cJSON_Parse(buffer);assert(root);
     assert(cJSON_IsFalse(cJSON_GetObjectItemCaseSensitive(root,"absolute_valid")));
     assert(cJSON_IsNull(cJSON_GetObjectItemCaseSensitive(root,"energy_mwh")));
     assert(cJSON_IsNull(cJSON_GetObjectItemCaseSensitive(root,"power_w")));
+    cJSON_Delete(root);
+    meter={};pulses={};meter.record.impulses_per_kwh=1600;
+    strcpy(meter.storage_state,"UNCOMMISSIONED");
+    assert(meter_status_json("state",1,1,buffer,sizeof(buffer)));
+    root=cJSON_Parse(buffer);assert(root);
+    assert(cJSON_IsFalse(cJSON_GetObjectItemCaseSensitive(root,"absolute_valid")));
+    assert(cJSON_IsNull(cJSON_GetObjectItemCaseSensitive(root,"energy_mwh")));
+    assert(cJSON_IsNull(cJSON_GetObjectItemCaseSensitive(root,"energy_kwh")));
+    assert(!strcmp(text(cJSON_GetObjectItemCaseSensitive(root,"storage"),"state"),"UNCOMMISSIONED"));
     cJSON_Delete(root);
 }

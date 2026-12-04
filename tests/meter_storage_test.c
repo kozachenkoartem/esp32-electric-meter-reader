@@ -70,7 +70,7 @@ void vTaskDelay(unsigned ticks) {
 int xTaskCreate(void (*entry)(void *), const char *name, unsigned stack, void *arg, unsigned priority, void *handle) {
     (void)name; (void)stack; (void)priority; if (handle) *(void **)handle = (void *)1; entry(arg); return 1;
 }
-unsigned ulTaskNotifyTake(int clear, unsigned ticks) { (void)clear; vTaskDelay(ticks); return 0; }
+unsigned ulTaskNotifyTake(int clear, unsigned ticks) { (void)clear; if (ticks == UINT32_MAX) longjmp(stop, 1); vTaskDelay(ticks); return 0; }
 void xTaskNotifyGive(void *task) { (void)task; }
 static void run(unsigned until_delay) { stop_after = until_delay; if (!setjmp(stop)) meter_storage_start(true); }
 static void initialize(bool present) {
@@ -106,7 +106,7 @@ int main(void) {
 
     initialize(false); on_commit = 3; run(1);
     meter_state_snapshot(&state);
-    assert(state.absolute_valid && state.record.pulse_total == 3 && state.saved_pulses == 0 && writes == 1);
+    assert(!state.absolute_valid && !state.write_allowed && !strcmp(state.storage_state, "UNCOMMISSIONED") && writes == 0);
 
     initialize(true); on_delay = 3; on_commit = 7; run(2);
     meter_state_snapshot(&state);

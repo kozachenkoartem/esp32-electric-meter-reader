@@ -87,6 +87,7 @@ void network_task(void*)
             state.configured = state.configured || view.status.connected;
             state.connecting = view.status.trial || view.status.state == "reconnecting" || view.status.state == "restoring";
             state.ap_active = view.status.ap_active;
+            state.intentional_reconnect = view.status.intentional_reconnect;
             state.clock_synced = clock.timestamp_ms.has_value();
             state.rssi = associated ? ap.rssi : 0;
             state.retry_seconds = 5;

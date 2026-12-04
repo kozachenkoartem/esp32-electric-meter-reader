@@ -7,6 +7,9 @@ int main(void)
     // Для 256 байт нужны 8 записей данных и консервативные 14 служебных записей.
     assert(!meter_persistence_admit(0x6000, 273, 256));
     assert(meter_persistence_admit(0x6000, 274, 256));
+    // Проверка консервативного бюджета для увеличенного снимка; аппаратную GC не моделирует.
+    assert(!meter_persistence_admit(0x6000, 281, 512));
+    assert(meter_persistence_admit(0x6000, 282, 512));
     assert(!meter_persistence_admit(0x6000, 394, 4099));
     assert(meter_persistence_admit(0x6000, 395, 4099));
     assert(!meter_persistence_admit(0x6000, 756, 4100));

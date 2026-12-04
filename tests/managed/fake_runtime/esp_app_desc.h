@@ -1,5 +1,5 @@
 #pragma once
-typedef struct { char version[32]; } esp_app_desc_t;
+typedef struct { char version[32]; unsigned char reserved[224]; } esp_app_desc_t;
 #ifdef __cplusplus
 extern "C" {
 #endif

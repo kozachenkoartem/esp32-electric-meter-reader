@@ -7,7 +7,7 @@ extern "C" {
 #endif
 typedef struct {
     bool configured, connected, connecting, started, paused;
-    bool clock_synced, ap_active;
+    bool clock_synced, ap_active, intentional_reconnect;
     char ssid[33], ip[16];
     char hostname[64];
     int rssi;

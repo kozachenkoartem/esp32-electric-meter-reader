@@ -43,11 +43,33 @@ const char *meter_topic_prefix(void) {
 void meter_status_transport(meter_transport_reader_t reader) { atomic_store_explicit(&s_transport_reader,reader,memory_order_release); }
 void meter_status_web(meter_web_reader_t reader) { atomic_store_explicit(&s_web_reader,reader,memory_order_release); }
 
-static void u64(cJSON *object, const char *key, uint64_t value)
+static bool u64(cJSON *object, const char *key, uint64_t value)
 {
     char text[21];
     snprintf(text, sizeof(text), "%" PRIu64, value);
-    cJSON_AddStringToObject(object, key, text);
+    return cJSON_AddStringToObject(object, key, text) != NULL;
+}
+
+static bool correction_json(cJSON *root, const meter_correction_receipt_t *receipt, bool uncertain)
+{
+    const char *kind = receipt->kind == METER_CORRECTION_READING ? "reading" :
+        receipt->kind == METER_CORRECTION_FACTOR ? "factor" :
+        receipt->kind == METER_CORRECTION_COMMISSION ? "commission" : NULL;
+    if (!kind) return false;
+    cJSON *item = cJSON_AddObjectToObject(root, "correction");
+    if (!item) return false;
+    return u64(item,"revision",receipt->revision) &&
+        cJSON_AddStringToObject(item,"operation_id",receipt->operation_id) &&
+        cJSON_AddStringToObject(item,"kind",kind) &&
+        cJSON_AddStringToObject(item,"outcome",uncertain ? "uncertain" : "completed") &&
+        cJSON_AddStringToObject(item,"previous_epoch",receipt->previous_epoch) &&
+        cJSON_AddBoolToObject(item,"previous_valid",receipt->previous_valid) &&
+        u64(item,"previous_mwh",receipt->previous_mwh) && u64(item,"requested_mwh",receipt->requested_mwh) &&
+        cJSON_AddNumberToObject(item,"previous_k",receipt->previous_k) &&
+        cJSON_AddNumberToObject(item,"requested_k",receipt->requested_k) &&
+        cJSON_AddStringToObject(item,"origin_boot_id",receipt->origin_boot_id) &&
+        u64(item,"cutoff_uptime_us",receipt->cutoff_uptime_us) &&
+        (receipt->timestamp_valid ? u64(item,"timestamp_ms",receipt->timestamp_ms) : cJSON_AddNullToObject(item,"timestamp_ms") != NULL);
 }
 
 static void optional_uptime(cJSON *object, const char *key, int64_t value_us)
@@ -116,6 +138,15 @@ bool meter_status_json(const char *kind, uint64_t connection, uint64_t sequence,
         cJSON_AddStringToObject(root, "observed_at", text);
     } else cJSON_AddNullToObject(root, "observed_at");
     cJSON_AddStringToObject(root, "counter_epoch", meter.record.counter_epoch);
+    if (meter.record.record_version == METER_RECORD_VERSION_CORRECTION) {
+        u64(root, "correction_revision", meter.record.correction.revision);
+        u64(root, "correction_boot_sequence", meter.record.correction.boot_sequence);
+        if (strcmp(kind,"power") && !meter.record.correction.pending &&
+            !correction_json(root,&meter.record.correction,(meter.record.integrity_flags&METER_INTEGRITY_CORRECTION_UNCERTAIN)!=0)) {
+            cJSON_Delete(root);
+            return false;
+        }
+    }
     cJSON_AddBoolToObject(root, "absolute_valid", meter.absolute_valid);
     u64(root, "pulse_total", meter.record.pulse_total);
     u64(root, "initial_mwh", meter.record.initial_mwh);
