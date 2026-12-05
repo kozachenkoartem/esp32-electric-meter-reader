@@ -45,16 +45,16 @@ config METER_AP_SSID
     default "Meter-Setup"
 
 config METER_AP_PASSWORD
-    string "Initial recovery AP password (local config only)"
-    default ""
+    string "Initial recovery AP password"
+    default "meter1234"
 
 config METER_ADMIN_USERNAME
     string "Management administrator username"
-    default "operator"
+    default "admin"
 
 config METER_BOOTSTRAP_PASSWORD
-    string "Initial administrator password (local config only)"
-    default ""
+    string "Initial administrator password"
+    default "admin"
 
 config METER_BENCH_ENABLED
     bool "Enable GPIO5 optical generator"
