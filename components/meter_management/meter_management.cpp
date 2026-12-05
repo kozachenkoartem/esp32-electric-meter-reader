@@ -47,7 +47,7 @@ void web_snapshot(meter_web_snapshot_t* out)
     if(out->available)std::memcpy(out->certificate_sha256,certificate_sha256,sizeof(certificate_sha256));
 }
 
-class Application final : public device_web::NetworkPort, public device_web::ManagementPort {
+class Application final : public device_web::NetworkPort, public device_web::ManagementPort, public device_web::TimePort {
 public:
     explicit Application(device_network::NetworkOwner& network) : network_(network) {}
     std::string maintenance_json() override { return "{\"enabled\":false}"; }
@@ -78,6 +78,25 @@ public:
             ",\"storage\":"+device_web::json_quote(meter.storage_state)+",\"absolute_valid\":"+(meter.absolute_valid ? "true}" : "false}")+"}";
     }
     std::string ota_status_json() override { return meter_ota_status_json(); }
+    std::string time_status_json() override {
+        const auto status=meter_time_status();
+        return "{\"server\":"+device_web::json_quote(status.server)+
+            ",\"available\":"+(status.available ? "true" : "false")+
+            ",\"synchronized\":"+(status.synchronized ? "true" : "false")+
+            ",\"settings_error\":"+(status.settings_error ? "true" : "false")+
+            ",\"attempt_age_ms\":"+std::to_string(status.attempt_age_ms)+
+            ",\"utc_ms\":"+(status.utc_ms ? std::to_string(*status.utc_ms) : "null")+
+            ",\"last_sync_age_ms\":"+(status.last_sync_age_ms ? std::to_string(*status.last_sync_age_ms) : "null")+"}";
+    }
+    device_web::TimeSaveResult set_time_server(const std::string& server) override {
+        switch(meter_time_set_server(server)) {
+        case MeterTimeResult::Ok:return device_web::TimeSaveResult::Ok;
+        case MeterTimeResult::Invalid:return device_web::TimeSaveResult::Invalid;
+        case MeterTimeResult::Busy:return device_web::TimeSaveResult::Busy;
+        case MeterTimeResult::Failed:return device_web::TimeSaveResult::Failed;
+        }
+        return device_web::TimeSaveResult::Failed;
+    }
     bool confirm_baseline() override { return meter_ota_confirm_baseline(); }
     std::unique_ptr<device_web::OtaPort> create_ota_port() override { return meter_ota_port(); }
     uint64_t now_ms() override { return esp_timer_get_time()/1000; }
@@ -101,7 +120,7 @@ struct Context {
     device_web::Management management{auth_http,network_http,application,
         {device_web::default_page(),kBodyBytes,meter_ota_upload_config(),device_web::default_stylesheet(),&journal,
          {meter::kReadingCorrectionEvent,meter::kFactorChangeEvent,meter::kCommissionEvent,meter::kUncertainCorrectionEvent},
-         {meter_extension_start,static_cast<size_t>(meter_extension_end-meter_extension_start-1)}}};
+         {meter_extension_start,static_cast<size_t>(meter_extension_end-meter_extension_start-1)},&application}};
     httpd_handle_t server=nullptr;
 };
 
