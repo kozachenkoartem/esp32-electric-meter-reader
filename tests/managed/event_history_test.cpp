@@ -6,6 +6,7 @@
 #include "meter_correction_event.hpp"
 #include "event_journal/codec.hpp"
 #include "event_journal/events.hpp"
+#include "device_web/journal_store.hpp"
 #include <cassert>
 #include <map>
 
@@ -31,7 +32,13 @@ public:
     device_web::JournalResult read(device_web::JournalCursor,size_t,device_web::JournalPage*) override {
         ++calls;return device_web::JournalResult::Ok;
     }
-    unsigned calls=0;
+    device_web::JournalResult read_before(device_web::JournalCursor before,size_t limit,device_web::JournalPage*) override {
+        ++reverse_calls;last_before=before;last_limit=limit;return reverse_result;
+    }
+    unsigned calls=0,reverse_calls=0;
+    size_t last_limit=0;
+    device_web::JournalCursor last_before{};
+    device_web::JournalResult reverse_result=device_web::JournalResult::Ok;
 };
 class Target final : public device_ota::OtaTarget {
 public:
@@ -172,13 +179,19 @@ int main()
     assert(fields.find("\"ap_closing\":true")!=std::string::npos);
     assert(fields.find("\"last_trial\":\"failed\\\"test\"")!=std::string::npos);
     assert(fields.find("\"maintenance\":false")!=std::string::npos);
-    network.message="Connected";
-    assert(meter::network_message(network,true,-81)=="Connected\nSignal: -81 dBm");
-    assert(meter::network_message(network,false,0)=="Connected\nSignal: unavailable");
     Port port;meter::JournalPort gated(port,available);device_web::JournalPage output;
     assert(gated.read({},1,&output)==device_web::JournalResult::Unavailable&&port.calls==0);
+    assert(gated.read_before({},1,&output)==device_web::JournalResult::Unavailable&&port.reverse_calls==0);
     history_available=true;
     assert(gated.read({},1,&output)==device_web::JournalResult::Ok&&port.calls==1);
+    assert(gated.read_before({4,9},5,&output)==device_web::JournalResult::Ok&&port.reverse_calls==1);
+    assert(port.last_before.epoch==4&&port.last_before.sequence==9&&port.last_limit==5);
+    port.reverse_result=device_web::JournalResult::InvalidCursor;
+    assert(gated.read_before({},1,&output)==device_web::JournalResult::InvalidCursor);
+    device_web::JournalStorePort store_port(event_store);
+    meter::JournalPort live_port(store_port,available);
+    const auto reverse_page=device_web::journal_response("/api/device/events?before=0:0",&live_port,{});
+    assert(reverse_page.status==200&&reverse_page.body.find("\"next_before\":\"1:1\"")!=std::string::npos);
     Kv kv;
     device_ota::AuditFaultLatch latch;
     device_ota::KvAudit legacy(kv,latch,"ota_audit");

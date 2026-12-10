@@ -65,7 +65,7 @@ public:
         meter_network_snapshot_t signal;
         meter_network_snapshot(&signal);
         const bool signal_valid=status.connected&&signal.connected&&signal.rssi<0&&status.ssid==signal.ssid;
-        return "{\"state\":"+device_web::json_quote(status.state)+",\"message\":"+device_web::json_quote(meter::network_message(status,signal_valid,signal.rssi))+
+        return "{\"state\":"+device_web::json_quote(status.state)+",\"message\":"+device_web::json_quote(status.message)+
             ",\"rssi_dbm\":"+(signal_valid ? std::to_string(signal.rssi) : "null")+
             ",\"sta_ip\":"+device_web::json_quote(status.sta_ip)+",\"ssid\":"+device_web::json_quote(status.ssid)+
             ",\"hostname\":"+device_web::json_quote(snapshot.hostname)+",\"ap_ip\":"+
@@ -78,17 +78,12 @@ public:
             ",\"storage\":"+device_web::json_quote(meter.storage_state)+",\"absolute_valid\":"+(meter.absolute_valid ? "true}" : "false}")+"}";
     }
     std::string ota_status_json() override { return meter_ota_status_json(); }
-    std::string time_status_json() override {
+    device_web::TimeStatus time_status() override {
         const auto status=meter_time_status();
-        return "{\"server\":"+device_web::json_quote(status.server)+
-            ",\"available\":"+(status.available ? "true" : "false")+
-            ",\"synchronized\":"+(status.synchronized ? "true" : "false")+
-            ",\"settings_error\":"+(status.settings_error ? "true" : "false")+
-            ",\"attempt_age_ms\":"+std::to_string(status.attempt_age_ms)+
-            ",\"utc_ms\":"+(status.utc_ms ? std::to_string(*status.utc_ms) : "null")+
-            ",\"last_sync_age_ms\":"+(status.last_sync_age_ms ? std::to_string(*status.last_sync_age_ms) : "null")+"}";
+        return {status.server,status.available,status.synchronized,status.settings_error,false,
+                status.utc_ms,status.attempt_age_ms,status.last_sync_age_ms};
     }
-    device_web::TimeSaveResult set_time_server(const std::string& server) override {
+    device_web::TimeSaveResult save(const std::string& server) override {
         switch(meter_time_set_server(server)) {
         case MeterTimeResult::Ok:return device_web::TimeSaveResult::Ok;
         case MeterTimeResult::Invalid:return device_web::TimeSaveResult::Invalid;
@@ -97,6 +92,7 @@ public:
         }
         return device_web::TimeSaveResult::Failed;
     }
+    void finish_response(bool) override {}
     bool confirm_baseline() override { return meter_ota_confirm_baseline(); }
     std::unique_ptr<device_web::OtaPort> create_ota_port() override { return meter_ota_port(); }
     uint64_t now_ms() override { return esp_timer_get_time()/1000; }

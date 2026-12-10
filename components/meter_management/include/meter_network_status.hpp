@@ -5,10 +5,6 @@
 #include <string>
 
 namespace meter {
-inline std::string network_message(const device_network::WifiStatus& status,bool signal_valid,int rssi)
-{
-    return status.message+"\nSignal: "+(signal_valid ? std::to_string(rssi)+" dBm" : "unavailable");
-}
 inline std::string network_status_fields(const device_network::WifiStatus& status)
 {
     return std::string(",\"trial\":")+(status.trial ? "true" : "false")+

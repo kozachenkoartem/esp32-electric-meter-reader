@@ -13,6 +13,7 @@ target_include_directories(ota_audit_test PRIVATE "${ROOT}/components/meter_mana
 target_link_libraries(ota_audit_test PRIVATE device_ota)
 add_test(NAME ota_audit_test COMMAND ota_audit_test)
 add_executable(event_history_test event_history_test.cpp "${SHARED}/device_web/src/json.cpp"
+    "${SHARED}/device_web/src/journal.cpp" "${SHARED}/device_web/src/journal_store.cpp"
     "${ROOT}/components/meter_management/meter_correction_event.cpp" "${ROOT}/components/meter_state/meter_math.c")
 target_compile_features(event_history_test PRIVATE cxx_std_17)
 target_compile_options(event_history_test PRIVATE -Wall -Wextra -Werror -UNDEBUG -fsanitize=address,undefined)
