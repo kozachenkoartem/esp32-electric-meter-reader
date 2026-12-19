@@ -21,7 +21,7 @@ bench_snapshot_t bench;
 template<size_t N> void fill(char (&value)[N],char character) { memset(value,character,N-1);value[N-1]=0; }
 const char* text(cJSON* object,const char* key) { const auto* item=cJSON_GetObjectItemCaseSensitive(object,key);assert(cJSON_IsString(item));return item->valuestring; }
 void transport(meter_transport_snapshot_t* out) {
-    *out={true,true,UINT64_MAX,UINT64_MAX,UINT64_MAX,UINT64_MAX,1,1,std::numeric_limits<unsigned>::max()};
+    *out={true,true,UINT64_MAX,UINT64_MAX,UINT64_MAX,UINT64_MAX,1,1,std::numeric_limits<unsigned>::max(),0,0,0,0,0};
 }
 void web(meter_web_snapshot_t* out) { out->available=true;fill(out->certificate_sha256,'a'); }
 }
@@ -102,6 +102,26 @@ int main()
     receipt.pending=true;
     assert(meter_status_json("state",1,1,buffer,sizeof(buffer)));
     root=cJSON_Parse(buffer);assert(root&&!cJSON_GetObjectItemCaseSensitive(root,"correction"));cJSON_Delete(root);
+    assert(meter_diagnostics_json(17, 25, buffer, sizeof(buffer)));
+    root=cJSON_Parse(buffer);assert(root);
+    assert(!strcmp(text(root,"kind"),"heartbeat"));
+    assert(!strcmp(text(root,"sequence"),"25"));
+    assert(cJSON_IsNull(cJSON_GetObjectItemCaseSensitive(root,"observed_at")));
+    assert(!strstr(buffer,network.ssid));
+    assert(!strstr(buffer,network.ip));
+    auto* sensor=cJSON_GetObjectItemCaseSensitive(root,"sensor");assert(cJSON_IsObject(sensor));
+    assert(!strcmp(text(sensor,"pulse_total"),"18446744073709551615"));
+    assert(!strcmp(text(sensor,"storage_state"),"READY"));
+    cJSON_Delete(root);
+    assert(!meter_diagnostics_json(17,25,buffer,16));
+    pulses.integrity_fault=true;
+    assert(meter_diagnostics_json(17,26,buffer,sizeof(buffer)));
+    root=cJSON_Parse(buffer);assert(root);
+    sensor=cJSON_GetObjectItemCaseSensitive(root,"sensor");assert(cJSON_IsObject(sensor));
+    assert(!strcmp(text(sensor,"status"),"invalid"));
+    assert(cJSON_IsNull(cJSON_GetObjectItemCaseSensitive(sensor,"energy_mwh")));
+    assert(cJSON_IsNull(cJSON_GetObjectItemCaseSensitive(sensor,"power_w")));
+    cJSON_Delete(root);
     pulses.integrity_fault=true;
     assert(meter_status_json("status",1,1,buffer,sizeof(buffer)));
     root=cJSON_Parse(buffer);assert(root);

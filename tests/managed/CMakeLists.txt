@@ -129,6 +129,18 @@ else()
     target_include_directories(status_cjson INTERFACE "${CJSON_INCLUDE_DIR}")
     target_link_libraries(status_cjson INTERFACE "${CJSON_LIBRARY}")
 endif()
+add_subdirectory("${SHARED}/device_diagnostics" shared-diagnostics)
+add_executable(meter_telemetry_test "${ROOT}/tests/telemetry_test.c" "${ROOT}/components/meter_telemetry/meter_telemetry.c")
+target_include_directories(meter_telemetry_test PRIVATE "${ROOT}/tests/telemetry_stubs"
+    "${ROOT}/components/meter_telemetry/include" "${ROOT}/components/meter_status/include"
+    "${ROOT}/components/meter_network/include")
+target_compile_options(meter_telemetry_test PRIVATE -Wall -Wextra -Werror -Wno-unused-parameter -UNDEBUG)
+target_link_libraries(meter_telemetry_test PRIVATE device_diagnostics m)
+add_test(NAME meter_telemetry_test COMMAND meter_telemetry_test)
+add_test(NAME meter_telemetry_encode_failure COMMAND meter_telemetry_test encode_failure)
+add_test(NAME meter_telemetry_enqueue_failure COMMAND meter_telemetry_test enqueue_failure)
+add_test(NAME meter_telemetry_ack_timeout COMMAND meter_telemetry_test timeout)
+add_test(NAME meter_telemetry_notice_overflow COMMAND meter_telemetry_test overflow)
 add_executable(status_serializer_test status_serializer_test.cpp
     "${ROOT}/components/meter_status/meter_status.c" "${ROOT}/components/meter_state/meter_math.c")
 target_compile_features(status_serializer_test PRIVATE cxx_std_17)
@@ -137,7 +149,7 @@ target_link_options(status_serializer_test PRIVATE -fsanitize=address,undefined)
 target_include_directories(status_serializer_test PRIVATE fake_runtime "${ROOT}/components/meter_status/include"
     "${ROOT}/components/meter_state/include" "${ROOT}/components/meter_network/include"
     "${ROOT}/components/pulse_counter/include" "${ROOT}/components/bench_generator/include")
-target_link_libraries(status_serializer_test PRIVATE status_cjson m)
+target_link_libraries(status_serializer_test PRIVATE device_diagnostics m)
 add_test(NAME status_serializer_test COMMAND status_serializer_test)
 add_executable(web_routes_test web_routes_test.cpp "${ROOT}/components/meter_web/meter_web.c")
 target_compile_features(web_routes_test PRIVATE cxx_std_17)

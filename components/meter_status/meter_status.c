@@ -5,6 +5,7 @@
 #include <time.h>
 #include <stdatomic.h>
 #include "cJSON.h"
+#include "device_diagnostics.h"
 #include "meter_state.h"
 #include "pulse_counter.h"
 #include "bench_generator.h"
@@ -93,6 +94,76 @@ static const char *reset_name(esp_reset_reason_t reason)
     case ESP_RST_USB: return "usb_reset";
     default: return "other";
     }
+}
+
+typedef struct {
+    meter_snapshot_t meter;
+    pulse_counter_snapshot_t pulses;
+    int64_t now;
+} diagnostic_sensor_t;
+
+static bool diagnostic_sensor(char *buffer, size_t size, void *context)
+{
+    const diagnostic_sensor_t *s = context;
+    const meter_snapshot_t *meter = &s->meter;
+    const pulse_counter_snapshot_t *pulses = &s->pulses;
+    bool valid = meter->absolute_valid && !pulses->integrity_fault && !meter->record.integrity_flags;
+    double watts, hz;
+    bool power_valid = valid && meter->last_pulse_us && s->now >= meter->last_pulse_us &&
+        meter_power(meter->record.impulses_per_kwh,meter->last_interval_us,s->now-meter->last_pulse_us,&watts,&hz);
+    cJSON *sensor=cJSON_CreateObject();
+    if (!sensor) return false;
+    bool ok = cJSON_AddStringToObject(sensor,"status",valid ? "valid" : "invalid") &&
+        u64(sensor,"pulse_total",meter->record.pulse_total) &&
+        (valid ? u64(sensor,"energy_mwh",meter->record.current_mwh) : cJSON_AddNullToObject(sensor,"energy_mwh") != NULL) &&
+        (power_valid ? cJSON_AddNumberToObject(sensor,"power_w",watts) : cJSON_AddNullToObject(sensor,"power_w")) &&
+        cJSON_AddStringToObject(sensor,"power_status",power_valid ? "valid" : meter->last_interval_us ? "stale" : "insufficient_pulses") &&
+        (meter->last_pulse_us && s->now >= meter->last_pulse_us ? u64(sensor,"last_pulse_age_ms",(s->now-meter->last_pulse_us)/1000) :
+            cJSON_AddNullToObject(sensor,"last_pulse_age_ms") != NULL) &&
+        cJSON_AddStringToObject(sensor,"storage_state",meter->storage_state) && u64(sensor,"storage_errors",meter->storage_errors) &&
+        u64(sensor,"queue_overflows",pulses->queue_overflows) && u64(sensor,"processing_errors",pulses->timestamp_errors) &&
+        cJSON_AddBoolToObject(sensor,"integrity_fault",pulses->integrity_fault || meter->record.integrity_flags);
+    if (ok) ok=cJSON_PrintPreallocated(sensor,buffer,(int)size,false);
+    cJSON_Delete(sensor);
+    return ok;
+}
+
+bool meter_diagnostics_json(uint64_t connection, uint64_t sequence, char *buffer, size_t size)
+{
+    diagnostic_sensor_t sensor = {0};
+    meter_network_snapshot_t network;
+    meter_transport_snapshot_t transport = {0};
+    pulse_counter_snapshot(&sensor.pulses);
+    meter_state_snapshot(&sensor.meter);
+    meter_network_snapshot(&network);
+    meter_transport_reader_t reader = atomic_load_explicit(&s_transport_reader,memory_order_acquire);
+    if (reader) reader(&transport);
+    sensor.now = esp_timer_get_time();
+    if (sensor.now < 0) return false;
+    char timestamp[24];
+    const char *observed_at = NULL;
+    if (network.clock_synced) {
+        time_t wall = time(NULL);
+        struct tm utc;
+        if (gmtime_r(&wall,&utc) && strftime(timestamp,sizeof(timestamp),"%Y-%m-%dT%H:%M:%SZ",&utc)) observed_at=timestamp;
+    }
+    const device_diagnostics_snapshot_t snapshot = {
+        .device_id=CONFIG_METER_DEVICE_ID, .device_type="electricity_meter", .mode=meter_mode(),
+        .firmware_version=esp_app_get_description()->version, .boot_id=meter_boot_id(), .reset_reason=reset_name(esp_reset_reason()),
+        .observed_at=observed_at, .connection_seq=connection, .sequence=sequence, .uptime_ms=sensor.now/1000,
+        .wifi_connected=network.connected, .wifi_rssi_known=network.connected && network.rssi<0, .wifi_rssi=network.rssi,
+        .wifi_reconnects=network.reconnects, .wifi_last_disconnect_reason=network.last_disconnect_reason,
+        .mqtt_connected=transport.connected, .mqtt_errors=transport.errors,
+        .mqtt_acks=transport.acknowledgements, .mqtt_dropped=transport.dropped, .mqtt_reconnects=transport.reconnects,
+        .mqtt_enqueued=transport.enqueued, .mqtt_serialization_errors=transport.serialization_errors,
+        .mqtt_ack_timeouts=transport.ack_timeouts, .mqtt_notice_overflows=transport.notice_overflows,
+        .mqtt_pending=transport.pending, .last_mqtt_enqueue_known=transport.last_publish_us>0,
+        .last_mqtt_enqueue_ms=transport.last_publish_us>0 ? transport.last_publish_us/1000 : 0,
+        .last_mqtt_ack_known=transport.last_ack_us>0, .last_mqtt_ack_ms=transport.last_ack_us>0 ? transport.last_ack_us/1000 : 0,
+        .free_heap=esp_get_free_heap_size(), .minimum_free_heap=esp_get_minimum_free_heap_size(),
+        .sensor=diagnostic_sensor, .sensor_context=&sensor,
+    };
+    return device_diagnostics_encode(&snapshot,buffer,size);
 }
 
 bool meter_status_json(const char *kind, uint64_t connection, uint64_t sequence, char *buffer, size_t size)

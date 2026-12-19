@@ -10,6 +10,8 @@ typedef struct {
     uint64_t errors, acknowledgements, dropped, connection_seq;
     int64_t last_publish_us, last_ack_us;
     unsigned pending;
+    uint64_t reconnects;
+    uint64_t enqueued, serialization_errors, ack_timeouts, notice_overflows;
 } meter_transport_snapshot_t;
 typedef void (*meter_transport_reader_t)(meter_transport_snapshot_t *snapshot);
 typedef struct {
@@ -24,6 +26,7 @@ const char *meter_topic_prefix(void);
 void meter_status_transport(meter_transport_reader_t reader);
 void meter_status_web(meter_web_reader_t reader);
 bool meter_status_json(const char *kind, uint64_t connection, uint64_t sequence, char *buffer, size_t size);
+bool meter_diagnostics_json(uint64_t connection, uint64_t sequence, char *buffer, size_t size);
 #ifdef __cplusplus
 }
 #endif
