@@ -6,6 +6,7 @@ extern "C" {
 #include "bench_generator.h"
 #include "esp_app_desc.h"
 #include "esp_system.h"
+#include "esp_heap_caps.h"
 }
 #include "cJSON.h"
 #include <cassert>
@@ -21,7 +22,13 @@ bench_snapshot_t bench;
 template<size_t N> void fill(char (&value)[N],char character) { memset(value,character,N-1);value[N-1]=0; }
 const char* text(cJSON* object,const char* key) { const auto* item=cJSON_GetObjectItemCaseSensitive(object,key);assert(cJSON_IsString(item));return item->valuestring; }
 void transport(meter_transport_snapshot_t* out) {
-    *out={true,true,UINT64_MAX,UINT64_MAX,UINT64_MAX,UINT64_MAX,1,1,std::numeric_limits<unsigned>::max(),0,0,0,0,0};
+    *out={};out->configured=true;out->connected=true;
+    out->errors=out->acknowledgements=out->dropped=out->connection_seq=UINT64_MAX;
+    out->last_publish_us=out->last_ack_us=1;out->pending=std::numeric_limits<unsigned>::max();
+    out->reconnects=out->enqueued=out->serialization_errors=out->ack_timeouts=out->notice_overflows=UINT64_MAX;
+    out->connection_timeouts=out->teardown_errors=out->enqueue_stalls=UINT64_MAX;
+    out->connect_events=out->disconnect_events=out->mqtt_error_events=out->start_errors=out->enqueue_errors=out->outbox_full=UINT64_MAX;
+    out->last_error_known=out->outbox_known=true;out->last_error_type=2;out->last_error_code=INT32_MAX;out->outbox_bytes=INT32_MAX;
 }
 void web(meter_web_snapshot_t* out) { out->available=true;fill(out->certificate_sha256,'a'); }
 }
@@ -37,6 +44,7 @@ extern "C" const esp_app_desc_t* esp_app_get_description() { static const esp_ap
 extern "C" esp_reset_reason_t esp_reset_reason() { return ESP_RST_POWERON; }
 extern "C" size_t esp_get_free_heap_size() { return 123456; }
 extern "C" size_t esp_get_minimum_free_heap_size() { return 65432; }
+extern "C" size_t heap_caps_get_largest_free_block(unsigned) { return 55555; }
 
 int main()
 {
@@ -53,13 +61,15 @@ int main()
     pulses.queue_overflows=pulses.timestamp_errors=pulses.level_mismatches=UINT64_MAX;
     pulses.queue_high_water=512;
     network.connected=network.configured=true;network.rssi=-55;
+    network.power_save_known=true;network.power_save=METER_WIFI_PS_NONE;
+    network.connect_calls=42;network.ip_reconnections=3;network.raw_disconnects=4;
     fill(network.ssid,'s');network.ssid[3]='"';network.ssid[4]='\\';
     strcpy(network.ip,"192.0.2.5");fill(network.hostname,'h');
     network.reconnects=network.errors=UINT64_MAX;
     bench.generated=bench.matched=bench.missing=bench.extra=bench.dark_pulses=UINT64_MAX;
     bench.rate_millihz=20000;bench.width_us=20000;bench.completed_series=12;
     meter_status_init();meter_status_transport(transport);meter_status_web(web);
-    char buffer[4096];
+    char buffer[METER_STATUS_RESPONSE_BYTES];
     assert(meter_status_json("status",UINT64_MAX,UINT64_MAX,buffer,sizeof(buffer)));
     std::printf("Maximum status fixture: %zu / %zu bytes\n",strlen(buffer),sizeof(buffer));
     auto* root=cJSON_Parse(buffer);assert(root);
@@ -68,6 +78,14 @@ int main()
     assert(strcmp(text(root,"energy_kwh"),"18446744073709.551615")==0);
     assert(strcmp(text(root,"sequence"),"18446744073709551615")==0);
     auto* wifi=cJSON_GetObjectItemCaseSensitive(root,"wifi");assert(strcmp(text(wifi,"ssid"),network.ssid)==0);
+    assert(!strcmp(text(wifi,"power_save"),"none"));
+    assert(!strcmp(text(wifi,"connect_calls"),"42"));
+    assert(!strcmp(text(wifi,"successful_reconnections"),"3"));
+    assert(!strcmp(text(wifi,"raw_disconnect_events"),"4"));
+    auto* system=cJSON_GetObjectItemCaseSensitive(root,"system");
+    assert(cJSON_GetObjectItemCaseSensitive(system,"largest_free_block")->valueint==55555);
+    auto* mqtt=cJSON_GetObjectItemCaseSensitive(root,"mqtt");
+    assert(!strcmp(text(mqtt,"last_ack_age_ms"),"999"));
     auto* web_info=cJSON_GetObjectItemCaseSensitive(root,"web");assert(strcmp(text(web_info,"scheme"),"https")==0);
     assert(cJSON_IsNull(cJSON_GetObjectItemCaseSensitive(root,"observed_at")));
     assert(!strstr(buffer,"password")&&!strstr(buffer,"private_key")&&!strstr(buffer,"verifier"));
@@ -85,7 +103,7 @@ int main()
     receipt.requested_mwh=0;receipt.previous_k=1600;receipt.requested_k=1000000;
     receipt.cutoff_uptime_us=UINT64_MAX;receipt.timestamp_valid=false;receipt.pending=false;
     fill(receipt.operation_id,'a');fill(receipt.previous_epoch,'b');fill(receipt.origin_boot_id,'c');
-    assert(meter_status_json("state",1,1,buffer,sizeof(buffer)));
+    assert(meter_status_json("state",1,1,buffer,4096));
     root=cJSON_Parse(buffer);assert(root);
     auto* correction=cJSON_GetObjectItemCaseSensitive(root,"correction");assert(cJSON_IsObject(correction));
     assert(strcmp(text(correction,"outcome"),"completed")==0);
@@ -106,6 +124,11 @@ int main()
     root=cJSON_Parse(buffer);assert(root);
     assert(!strcmp(text(root,"kind"),"heartbeat"));
     assert(!strcmp(text(root,"sequence"),"25"));
+    wifi=cJSON_GetObjectItemCaseSensitive(root,"wifi");
+    assert(!strcmp(text(wifi,"reconnects"),"18446744073709551615"));
+    assert(!strcmp(text(wifi,"successful_reconnections"),"3"));
+    assert(!strcmp(text(wifi,"disconnect_events"),"4"));
+    assert(!strcmp(text(wifi,"power_save"),"none"));
     assert(cJSON_IsNull(cJSON_GetObjectItemCaseSensitive(root,"observed_at")));
     assert(!strstr(buffer,network.ssid));
     assert(!strstr(buffer,network.ip));
@@ -122,6 +145,17 @@ int main()
     assert(cJSON_IsNull(cJSON_GetObjectItemCaseSensitive(sensor,"energy_mwh")));
     assert(cJSON_IsNull(cJSON_GetObjectItemCaseSensitive(sensor,"power_w")));
     cJSON_Delete(root);
+    pulses.integrity_fault=false;receipt.pending=false;
+    uint64_t* const counts[]={&network.raw_events,&network.queued_events,&network.queue_overflows,&network.discarded_events,
+        &network.processed_events,&network.raw_disconnects,&network.processed_disconnects,&network.link_losses,
+        &network.other_disconnects,&network.disconnect_boundaries,&network.ignored_disconnects,&network.connect_calls,
+        &network.connect_failures,&network.configuration_failures,&network.initial_connections,&network.ip_reconnections,
+        &network.ip_updates,&network.reason_4,&network.reason_200,&network.reason_2,&network.reason_8,&network.reason_other,
+        &network.lost_ip_events,&network.lost_ip_query_errors,&network.lost_ip_reconciliations};
+    for (auto* count:counts) *count=UINT64_MAX;
+    assert(meter_status_json("status",UINT64_MAX,UINT64_MAX,buffer,sizeof(buffer)));
+    assert(meter_status_json("state",UINT64_MAX,UINT64_MAX,buffer,4096));
+    assert(meter_diagnostics_json(UINT64_MAX,UINT64_MAX,buffer,4096));
     pulses.integrity_fault=true;
     assert(meter_status_json("status",1,1,buffer,sizeof(buffer)));
     root=cJSON_Parse(buffer);assert(root);

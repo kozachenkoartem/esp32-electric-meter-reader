@@ -36,13 +36,31 @@ const groups = {
     ['last_flash_duration_us','Last write duration, µs'], ['nvs_erases','Page erases (TEST)'],
     ['overlapped_erases','Erases overlapping capture (TEST)'], ['errors','Errors'], ['error','Last error']],
   wifi: ['Wi-Fi', ['state','Status'], ['ssid','SSID'], ['ip','IP'], ['rssi','RSSI, dBm'],
-    ['reconnects','Reconnections'], ['last_disconnect_reason','Last disconnect reason code'], ['errors','Errors']],
+    ['reconnects','Disconnect events (legacy)'], ['last_disconnect_reason','Last disconnect reason code'],
+    ['power_save','Wi-Fi power save'], ['power_save_error','Power save configuration error'],
+    ['raw_disconnect_events','Disconnect events (owner)'], ['processed_disconnect_events','Processed disconnects'],
+    ['link_loss_or_failed_attempt','Link loss or failed attempt'], ['disconnect_boundaries','Disconnect boundaries'],
+    ['ignored_disconnects','Ignored disconnects'],
+    ['connect_calls','Connection attempts'], ['connect_failures','Connection call failures'],
+    ['initial_connections','Initial connections'], ['successful_reconnections','Successful reconnections'],
+    ['ip_updates','Repeated IP events'], ['last_disconnect_reason_name','Last reason'],
+    ['last_connected_uptime_ms','Last connection, uptime'], ['last_disconnected_uptime_ms','Last disconnect, uptime'],
+    ['connection_duration_ms','Current connection duration'], ['disconnect_reasons','Disconnect reason counts'],
+    ['lost_ip_events','Lost IP events'], ['lost_ip_query_errors','IP query errors'],
+    ['lost_ip_reconciliations','IP reconciliations'], ['lost_ip_reconcile_pending','IP status unknown'],
+    ['events_dropped','Dropped Wi-Fi events'], ['errors','Errors']],
   mqtt: ['MQTT / Atlas', ['connected','Broker connected'], ['last_publish_uptime_ms','Last publish, uptime'],
     ['last_ack_uptime_ms','Last PUBACK, uptime'], ['acknowledgements','Acknowledgements'],
     ['publish_errors','Publish errors'], ['dropped','Unacknowledged / removed'], ['pending','Pending'],
-    ['atlas_persistence','Atlas persistence']],
+    ['connect_events','Connection events'], ['disconnect_events','Disconnection events'],
+    ['mqtt_error_events','MQTT error events'], ['start_errors','Start errors'], ['enqueue_errors','Enqueue errors'],
+    ['outbox_full','Outbox full'], ['notice_overflows','Notification overflows'], ['ack_timeouts','PUBACK timeouts'],
+    ['connection_timeouts','Connection timeouts'], ['enqueue_stalls','Enqueue stalls'], ['teardown_errors','Teardown errors'],
+    ['outbox_bytes','Outbox bytes'], ['last_error_category','Last error category'], ['last_error_code','Last error code'],
+    ['last_ack_age_ms','PUBACK age'], ['connection_duration_ms','Current connection duration'], ['atlas_persistence','Atlas persistence']],
   system: ['System', ['uptime_ms','Uptime'], ['firmware','Firmware'], ['reset_reason_name','Reset reason'],
-    ['free_heap','Free RAM'], ['minimum_free_heap','Minimum free RAM']],
+    ['free_heap','Free RAM'], ['minimum_free_heap','Minimum free RAM'], ['largest_free_block','Largest free block'],
+    ['allocation_failures','Allocation failures']],
   bench: ['Bench generator', ['active','Generating'], ['finished','Matrix finished'],
     ['generated','Generated'], ['matched','Matched'], ['missing','Missing'], ['extra','Extra'],
     ['dark_pulses','Pulses outside generation'], ['completed_series','Completed series'],
@@ -59,8 +77,9 @@ function duration(value) {
 function format(key, value) {
   if (value === null || value === undefined || value === '') return 'No data';
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'object') return JSON.stringify(value);
   if (key === 'last_pulse_age_ms') return value + ' ms';
-  if (key.endsWith('_uptime_ms') || key === 'uptime_ms' || key === 'last_pulse_age_ms') return duration(value);
+  if (key.endsWith('_uptime_ms') || key === 'uptime_ms' || key === 'last_ack_age_ms' || key === 'connection_duration_ms') return duration(value);
   if (key === 'power_w') return value.toFixed(1);
   if (key === 'frequency_hz') return value.toFixed(3);
   return labels[value] ?? value;

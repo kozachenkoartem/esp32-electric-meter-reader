@@ -13,6 +13,7 @@
 #include "esp_app_desc.h"
 #include "esp_random.h"
 #include "esp_system.h"
+#include "esp_heap_caps.h"
 #include "esp_timer.h"
 #include "sdkconfig.h"
 
@@ -96,6 +97,40 @@ static const char *reset_name(esp_reset_reason_t reason)
     }
 }
 
+static const char *power_save_name(const meter_network_snapshot_t *network)
+{
+    if (!network->power_save_known) return NULL;
+    switch (network->power_save) {
+    case METER_WIFI_PS_NONE: return "none";
+    case METER_WIFI_PS_MIN_MODEM: return "min_modem";
+    case METER_WIFI_PS_MAX_MODEM: return "max_modem";
+    default: return NULL;
+    }
+}
+
+static const char *disconnect_reason_name(unsigned reason)
+{
+    enum { auth_expired=2, association_expired=4, association_leave=8, beacon_timeout=200 };
+    switch (reason) {
+    case auth_expired: return "authentication_expired";
+    case association_expired: return "association_expired_or_inactive";
+    case association_leave: return "association_leave";
+    case beacon_timeout: return "beacon_timeout";
+    default: return "other_or_unknown";
+    }
+}
+
+static const char *mqtt_error_name(int type)
+{
+    enum { transport_error=1, broker_refused=2, subscription_error=3 };
+    switch (type) {
+    case transport_error: return "transport";
+    case broker_refused: return "connection_refused";
+    case subscription_error: return "subscription";
+    default: return "other_or_unknown";
+    }
+}
+
 typedef struct {
     meter_snapshot_t meter;
     pulse_counter_snapshot_t pulses;
@@ -152,15 +187,27 @@ bool meter_diagnostics_json(uint64_t connection, uint64_t sequence, char *buffer
         .firmware_version=esp_app_get_description()->version, .boot_id=meter_boot_id(), .reset_reason=reset_name(esp_reset_reason()),
         .observed_at=observed_at, .connection_seq=connection, .sequence=sequence, .uptime_ms=sensor.now/1000,
         .wifi_connected=network.connected, .wifi_rssi_known=network.connected && network.rssi<0, .wifi_rssi=network.rssi,
-        .wifi_reconnects=network.reconnects, .wifi_last_disconnect_reason=network.last_disconnect_reason,
+        .wifi_reconnects=network.reconnects, .wifi_disconnect_events=network.raw_disconnects,
+        .wifi_successful_reconnections=network.ip_reconnections,
+        .wifi_connect_calls=network.connect_calls, .wifi_queue_overflows=network.queue_overflows,
+        .wifi_last_disconnect_reason=network.last_disconnect_reason,
+        .wifi_power_save=power_save_name(&network), .wifi_power_save_error=network.power_save_error,
         .mqtt_connected=transport.connected, .mqtt_errors=transport.errors,
         .mqtt_acks=transport.acknowledgements, .mqtt_dropped=transport.dropped, .mqtt_reconnects=transport.reconnects,
         .mqtt_enqueued=transport.enqueued, .mqtt_serialization_errors=transport.serialization_errors,
         .mqtt_ack_timeouts=transport.ack_timeouts, .mqtt_notice_overflows=transport.notice_overflows,
+        .mqtt_connect_events=transport.connect_events, .mqtt_disconnect_events=transport.disconnect_events,
+        .mqtt_error_events=transport.mqtt_error_events, .mqtt_start_errors=transport.start_errors,
+        .mqtt_enqueue_errors=transport.enqueue_errors, .mqtt_outbox_full=transport.outbox_full,
+        .mqtt_connection_timeouts=transport.connection_timeouts, .mqtt_enqueue_stalls=transport.enqueue_stalls,
+        .mqtt_teardown_errors=transport.teardown_errors, .mqtt_last_error_known=transport.last_error_known,
+        .mqtt_last_error_type=transport.last_error_type, .mqtt_last_error_code=transport.last_error_code,
+        .mqtt_outbox_known=transport.outbox_known, .mqtt_outbox_bytes=transport.outbox_bytes,
         .mqtt_pending=transport.pending, .last_mqtt_enqueue_known=transport.last_publish_us>0,
         .last_mqtt_enqueue_ms=transport.last_publish_us>0 ? transport.last_publish_us/1000 : 0,
         .last_mqtt_ack_known=transport.last_ack_us>0, .last_mqtt_ack_ms=transport.last_ack_us>0 ? transport.last_ack_us/1000 : 0,
         .free_heap=esp_get_free_heap_size(), .minimum_free_heap=esp_get_minimum_free_heap_size(),
+        .largest_free_block=heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
         .sensor=diagnostic_sensor, .sensor_context=&sensor,
     };
     return device_diagnostics_encode(&snapshot,buffer,size);
@@ -294,6 +341,38 @@ bool meter_status_json(const char *kind, uint64_t connection, uint64_t sequence,
         else cJSON_AddNullToObject(wifi, "rssi");
         cJSON_AddStringToObject(wifi, "state", !network.configured ? (network.ap_active ? "setup_ap" : "disabled") : network.paused ? "paused" : network.connected ? "connected" : network.connecting ? "connecting" : "retry_wait");
         cJSON_AddNumberToObject(wifi, "last_disconnect_reason", network.last_disconnect_reason);
+        if (!strcmp(kind,"status")) {
+        cJSON_AddStringToObject(wifi,"last_disconnect_reason_name",disconnect_reason_name(network.last_disconnect_reason));
+        u64(wifi,"raw_disconnect_events",network.raw_disconnects);
+        u64(wifi,"processed_disconnect_events",network.processed_disconnects);
+        u64(wifi,"link_loss_or_failed_attempt",network.link_losses);
+        u64(wifi,"other_or_unclassified_disconnects",network.other_disconnects);
+        u64(wifi,"disconnect_boundaries",network.disconnect_boundaries);u64(wifi,"ignored_disconnects",network.ignored_disconnects);
+        u64(wifi,"connect_calls",network.connect_calls);u64(wifi,"connect_failures",network.connect_failures);
+        u64(wifi,"configuration_failures",network.configuration_failures);
+        u64(wifi,"initial_connections",network.initial_connections);u64(wifi,"successful_reconnections",network.ip_reconnections);
+        u64(wifi,"ip_updates",network.ip_updates);
+        u64(wifi,"events_raw",network.raw_events);u64(wifi,"events_queued",network.queued_events);
+        u64(wifi,"events_dropped",network.queue_overflows);u64(wifi,"events_discarded",network.discarded_events);
+        u64(wifi,"events_processed",network.processed_events);
+        u64(wifi,"lost_ip_events",network.lost_ip_events);u64(wifi,"lost_ip_query_errors",network.lost_ip_query_errors);
+        u64(wifi,"lost_ip_reconciliations",network.lost_ip_reconciliations);
+        cJSON_AddBoolToObject(wifi,"lost_ip_reconcile_pending",network.lost_ip_reconcile_pending);
+        cJSON *reasons=cJSON_AddObjectToObject(wifi,"disconnect_reasons");
+        if (reasons) { u64(reasons,"4",network.reason_4);u64(reasons,"200",network.reason_200);u64(reasons,"2",network.reason_2);
+            u64(reasons,"8",network.reason_8);u64(reasons,"other",network.reason_other); }
+        if (network.last_connected_known) u64(wifi,"last_connected_uptime_ms",network.last_connected_ms);
+        else cJSON_AddNullToObject(wifi,"last_connected_uptime_ms");
+        if (network.last_disconnected_known) u64(wifi,"last_disconnected_uptime_ms",network.last_disconnected_ms);
+        else cJSON_AddNullToObject(wifi,"last_disconnected_uptime_ms");
+        if (network.connected && network.last_connected_known && now>=0 && (uint64_t)(now/1000) >= network.last_connected_ms)
+            u64(wifi,"connection_duration_ms",(uint64_t)(now/1000)-network.last_connected_ms);
+        else cJSON_AddNullToObject(wifi,"connection_duration_ms");
+        const char *power_save=power_save_name(&network);
+        if (power_save) cJSON_AddStringToObject(wifi,"power_save",power_save);
+        else cJSON_AddNullToObject(wifi,"power_save");
+        cJSON_AddBoolToObject(wifi,"power_save_error",network.power_save_error);
+        }
         u64(wifi, "reconnects", network.reconnects);
         u64(wifi, "errors", network.errors);
         cJSON *mqtt = cJSON_AddObjectToObject(root, "mqtt");
@@ -302,6 +381,28 @@ bool meter_status_json(const char *kind, uint64_t connection, uint64_t sequence,
         u64(mqtt, "publish_errors", transport.errors);
         u64(mqtt, "acknowledgements", transport.acknowledgements);
         u64(mqtt, "dropped", transport.dropped);
+        if (!strcmp(kind,"status")) {
+        u64(mqtt,"connect_events",transport.connect_events);u64(mqtt,"disconnect_events",transport.disconnect_events);
+        u64(mqtt,"reconnects",transport.reconnects);u64(mqtt,"mqtt_error_events",transport.mqtt_error_events);
+        u64(mqtt,"start_errors",transport.start_errors);u64(mqtt,"enqueue_errors",transport.enqueue_errors);
+        u64(mqtt,"outbox_full",transport.outbox_full);u64(mqtt,"notice_overflows",transport.notice_overflows);
+        u64(mqtt,"ack_timeouts",transport.ack_timeouts);u64(mqtt,"connection_timeouts",transport.connection_timeouts);
+        u64(mqtt,"enqueue_stalls",transport.enqueue_stalls);u64(mqtt,"teardown_errors",transport.teardown_errors);
+        if (transport.last_error_known) {
+            cJSON_AddNumberToObject(mqtt,"last_error_type",transport.last_error_type);
+            cJSON_AddStringToObject(mqtt,"last_error_category",mqtt_error_name(transport.last_error_type));
+            cJSON_AddNumberToObject(mqtt,"last_error_code",transport.last_error_code);
+        } else { cJSON_AddNullToObject(mqtt,"last_error_type");cJSON_AddNullToObject(mqtt,"last_error_category");cJSON_AddNullToObject(mqtt,"last_error_code"); }
+        if (transport.outbox_known) cJSON_AddNumberToObject(mqtt,"outbox_bytes",transport.outbox_bytes);
+        else cJSON_AddNullToObject(mqtt,"outbox_bytes");
+        optional_uptime(mqtt,"last_connected_uptime_ms",transport.last_connected_us);
+        optional_uptime(mqtt,"last_disconnected_uptime_ms",transport.last_disconnected_us);
+        if (transport.connected && transport.last_connected_us>0 && now>=transport.last_connected_us)
+            u64(mqtt,"connection_duration_ms",(now-transport.last_connected_us)/1000);
+        else cJSON_AddNullToObject(mqtt,"connection_duration_ms");
+        if (transport.last_ack_us>0 && now>=transport.last_ack_us) u64(mqtt,"last_ack_age_ms",(now-transport.last_ack_us)/1000);
+        else cJSON_AddNullToObject(mqtt,"last_ack_age_ms");
+        }
         optional_uptime(mqtt, "last_publish_uptime_ms", transport.last_publish_us);
         optional_uptime(mqtt, "last_ack_uptime_ms", transport.last_ack_us);
         cJSON_AddNumberToObject(mqtt, "pending", transport.pending);
@@ -324,6 +425,10 @@ bool meter_status_json(const char *kind, uint64_t connection, uint64_t sequence,
         cJSON_AddStringToObject(system, "reset_reason_name", reset_name(esp_reset_reason()));
         cJSON_AddNumberToObject(system, "free_heap", esp_get_free_heap_size());
         cJSON_AddNumberToObject(system, "minimum_free_heap", esp_get_minimum_free_heap_size());
+        if (!strcmp(kind,"status")) {
+            cJSON_AddNumberToObject(system,"largest_free_block",heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
+            cJSON_AddNullToObject(system,"allocation_failures");
+        }
     }
     bool ok = cJSON_PrintPreallocated(root, buffer, size, false);
     cJSON_Delete(root);

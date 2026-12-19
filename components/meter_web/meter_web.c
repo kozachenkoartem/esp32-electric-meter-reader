@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <inttypes.h>
 
-static char s_response[4096];
+static char s_response[METER_STATUS_RESPONSE_BYTES];
 static meter_web_authorize_t s_authorize;
 static void *s_context;
 extern const char index_start[] asm("_binary_index_html_start");

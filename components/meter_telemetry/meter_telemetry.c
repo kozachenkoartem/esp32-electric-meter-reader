@@ -12,7 +12,9 @@
 #include "freertos/task.h"
 #include "sdkconfig.h"
 
-enum { kPending = 8, kEventCapacity = 32, kPayloadBytes = 4096, kOutboxBytes = 8192 };
+enum { kPending = 8, kEventCapacity = 32, kPayloadBytes = 4096, kOutboxBytes = 8192,
+       kConnectionTimeoutUs = 30000000, kEnqueueStallUs = 30000000, kEnqueueStallCount = 3,
+       kStableConnectionUs = 60000000, kRetryMaxSeconds = 60 };
 typedef struct { int id, message_id; uintptr_t generation; } mqtt_notice_t;
 typedef struct { int message_id; int64_t since_us; bool used; } pending_t;
 static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
@@ -20,7 +22,10 @@ static meter_transport_snapshot_t s_stats;
 static QueueHandle_t s_notices;
 static bool s_recreate, s_announce;
 static bool s_connected_once;
+static bool s_generation_connected;
 static uintptr_t s_event_generation;
+static unsigned s_enqueue_failures;
+static int64_t s_first_enqueue_failure_us;
 static char s_payload[kPayloadBytes];
 static pending_t s_pending[kPending];
 
@@ -39,11 +44,30 @@ static void mqtt_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     if (!generation || generation != s_event_generation) { portEXIT_CRITICAL(&s_lock); return; }
     if (id == MQTT_EVENT_CONNECTED) {
         if (!s_stats.connected && s_connected_once && s_stats.reconnects != UINT64_MAX) ++s_stats.reconnects;
+        if (!s_stats.connected) {
+            if (s_stats.connect_events != UINT64_MAX) ++s_stats.connect_events;
+            s_stats.last_connected_us = esp_timer_get_time();
+        }
         s_connected_once = true;
+        s_generation_connected = true;
         s_stats.connected = true; s_announce = true;
     }
-    if (id == MQTT_EVENT_DISCONNECTED) { s_stats.connected = false; s_recreate = true; }
-    if (id == MQTT_EVENT_ERROR && s_stats.errors != UINT64_MAX) ++s_stats.errors;
+    if (id == MQTT_EVENT_DISCONNECTED) {
+        if (s_stats.disconnect_events != UINT64_MAX) ++s_stats.disconnect_events;
+        s_stats.last_disconnected_us = esp_timer_get_time();
+        s_stats.connected = false; s_recreate = true;
+    }
+    if (id == MQTT_EVENT_ERROR) {
+        if (s_stats.errors != UINT64_MAX) ++s_stats.errors;
+        if (s_stats.mqtt_error_events != UINT64_MAX) ++s_stats.mqtt_error_events;
+        if (event && event->error_handle) {
+            const esp_mqtt_error_codes_t *error=event->error_handle;
+            s_stats.last_error_known = true;
+            s_stats.last_error_type = error->error_type;
+            s_stats.last_error_code = error->error_type == MQTT_ERROR_TYPE_CONNECTION_REFUSED ? error->connect_return_code :
+                error->error_type == MQTT_ERROR_TYPE_TCP_TRANSPORT ? (error->esp_transport_sock_errno ? error->esp_transport_sock_errno : error->esp_tls_last_esp_err) : 0;
+        }
+    }
     portEXIT_CRITICAL(&s_lock);
     if (id == MQTT_EVENT_PUBLISHED || id == MQTT_EVENT_DELETED) {
         const mqtt_notice_t notice = {.id = id, .message_id = event->msg_id, .generation = generation};
@@ -63,7 +87,12 @@ static bool enqueue(esp_mqtt_client_handle_t client, const char *topic, const ch
     portENTER_CRITICAL(&s_lock);
     if (id < 0) {
         if (s_stats.errors != UINT64_MAX) ++s_stats.errors;
+        if (s_stats.enqueue_errors != UINT64_MAX) ++s_stats.enqueue_errors;
+        if (id == -2 && s_stats.outbox_full != UINT64_MAX) ++s_stats.outbox_full;
+        if (!s_enqueue_failures) s_first_enqueue_failure_us = esp_timer_get_time();
+        if (s_enqueue_failures < kEnqueueStallCount) ++s_enqueue_failures;
     } else {
+        s_enqueue_failures = 0;
         s_pending[slot] = (pending_t){.message_id = id, .since_us = esp_timer_get_time(), .used = true};
         ++s_stats.pending;
         if (s_stats.enqueued != UINT64_MAX) ++s_stats.enqueued;
@@ -86,6 +115,9 @@ static void telemetry_task(void *arg)
     uint64_t sequence = 0, connection = 0, heartbeat_sequence = 0;
     device_diagnostics_schedule_t heartbeat_schedule = {0};
     int64_t retry_us = 0, next_state_us = 0, next_power_us = 0;
+    int64_t connection_started_us = 0;
+    int64_t next_outbox_us = 0;
+    bool client_started = false, teardown_fault = false;
     unsigned retry_seconds = 1;
     int64_t state_period = 60000000, power_period = 10000000;
 #if CONFIG_METER_TEST_MODE
@@ -118,6 +150,28 @@ static void telemetry_task(void *arg)
         s_announce = false;
         portEXIT_CRITICAL(&s_lock);
         int64_t now = esp_timer_get_time();
+        portENTER_CRITICAL(&s_lock);
+        if (s_stats.connected && s_connected_once && now >= s_stats.last_connected_us &&
+            now-s_stats.last_connected_us >= kStableConnectionUs) retry_seconds = 1;
+        portEXIT_CRITICAL(&s_lock);
+        if (teardown_fault) { vTaskDelay(pdMS_TO_TICKS(1000)); continue; }
+        if (client && client_started && !recreate && now - connection_started_us >= kConnectionTimeoutUs) {
+            portENTER_CRITICAL(&s_lock);
+            if (!s_generation_connected && !s_recreate && s_event_generation) {
+                s_event_generation = 0;
+                if (s_stats.connection_timeouts != UINT64_MAX) ++s_stats.connection_timeouts;
+                recreate = true;
+            }
+            portEXIT_CRITICAL(&s_lock);
+        }
+        portENTER_CRITICAL(&s_lock);
+        if (client && s_enqueue_failures >= kEnqueueStallCount && !s_stats.pending &&
+            now - s_first_enqueue_failure_us >= kEnqueueStallUs) {
+            if (s_stats.enqueue_stalls != UINT64_MAX) ++s_stats.enqueue_stalls;
+            s_enqueue_failures = 0;
+            recreate = true;
+        }
+        portEXIT_CRITICAL(&s_lock);
 #if CONFIG_METER_TEST_MODE
         if (CONFIG_METER_TEST_STRESS_SECONDS && now >= (int64_t)CONFIG_METER_TEST_STRESS_SECONDS * 1000000) {
             state_period = 60000000;
@@ -135,19 +189,30 @@ static void telemetry_task(void *arg)
             portENTER_CRITICAL(&s_lock);
             s_event_generation = 0;
             portEXIT_CRITICAL(&s_lock);
-            esp_mqtt_client_stop(client);
-            esp_mqtt_client_destroy(client);
+            esp_err_t cleanup = client_started ? esp_mqtt_client_stop(client) : ESP_OK;
+            if (cleanup == ESP_OK) cleanup = esp_mqtt_client_destroy(client);
+            if (cleanup != ESP_OK) {
+                portENTER_CRITICAL(&s_lock);
+                s_stats.connected = false;
+                if (s_stats.teardown_errors != UINT64_MAX) ++s_stats.teardown_errors;
+                portEXIT_CRITICAL(&s_lock);
+                teardown_fault = true;
+                continue;
+            }
             client = NULL;
+            client_started = false;
             xQueueReset(s_notices);
             memset(s_pending, 0, sizeof(s_pending));
             portENTER_CRITICAL(&s_lock);
             s_stats.connected = false;
+            s_stats.outbox_known = false;
             s_stats.dropped = s_stats.pending > UINT64_MAX - s_stats.dropped ? UINT64_MAX : s_stats.dropped + s_stats.pending;
             s_stats.pending = 0;
+            s_enqueue_failures = 0;
             s_recreate = s_announce = false;
             portEXIT_CRITICAL(&s_lock);
             retry_us = now + (int64_t)retry_seconds * 1000000;
-            if (retry_seconds < 60) retry_seconds = retry_seconds > 30 ? 60 : retry_seconds * 2;
+            if (retry_seconds < kRetryMaxSeconds) retry_seconds = retry_seconds > kRetryMaxSeconds/2 ? kRetryMaxSeconds : retry_seconds * 2;
         }
         if (!client && network.connected && now >= retry_us) {
             if (connection >= UINTPTR_MAX) { vTaskDelay(pdMS_TO_TICKS(1000)); continue; }
@@ -156,6 +221,7 @@ static void telemetry_task(void *arg)
                      CONFIG_METER_DEVICE_ID, meter_mode(), meter_boot_id(), connection);
             portENTER_CRITICAL(&s_lock);
             s_recreate = s_announce = false;
+            s_generation_connected = false;
             s_event_generation = (uintptr_t)connection;
             portEXIT_CRITICAL(&s_lock);
             esp_mqtt_client_config_t config = {
@@ -167,26 +233,34 @@ static void telemetry_task(void *arg)
             };
             client = esp_mqtt_client_init(&config);
             esp_err_t error = client ? esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event, (void *)(uintptr_t)connection) : ESP_ERR_NO_MEM;
-            if (error == ESP_OK) error = esp_mqtt_client_start(client);
+            if (error == ESP_OK) {
+                error = esp_mqtt_client_start(client);
+                if (error == ESP_OK) { client_started = true; connection_started_us = esp_timer_get_time(); }
+            }
             if (error != ESP_OK) {
                 portENTER_CRITICAL(&s_lock);
                 s_event_generation = 0;
                 s_stats.connected = false;
                 s_announce = false;
-                portEXIT_CRITICAL(&s_lock);
-                if (client) esp_mqtt_client_destroy(client);
-                client = NULL;
-                portENTER_CRITICAL(&s_lock);
                 if (s_stats.errors != UINT64_MAX) ++s_stats.errors;
+                if (s_stats.start_errors != UINT64_MAX) ++s_stats.start_errors;
                 portEXIT_CRITICAL(&s_lock);
-                retry_us = now + 5000000;
+                if (client && esp_mqtt_client_destroy(client) != ESP_OK) {
+                    portENTER_CRITICAL(&s_lock);
+                    if (s_stats.teardown_errors != UINT64_MAX) ++s_stats.teardown_errors;
+                    portEXIT_CRITICAL(&s_lock);
+                    teardown_fault = true;
+                    continue;
+                }
+                client = NULL;
+                retry_us = now + (int64_t)retry_seconds * 1000000;
+                if (retry_seconds < kRetryMaxSeconds) retry_seconds = retry_seconds > kRetryMaxSeconds/2 ? kRetryMaxSeconds : retry_seconds * 2;
             }
         }
         if (client && announce) {
             if (connection == UINT64_MAX || sequence > UINT64_MAX - 4) {
                 portENTER_CRITICAL(&s_lock); s_recreate = true; portEXIT_CRITICAL(&s_lock);
             } else {
-                retry_seconds = 1;
                 portENTER_CRITICAL(&s_lock); s_stats.connection_seq = connection; portEXIT_CRITICAL(&s_lock);
                 snprintf(s_payload, sizeof(s_payload), "{\"schema_version\":1,\"device_id\":\"%s\",\"mode\":\"%s\",\"boot_id\":\"%s\",\"connection_seq\":\"%" PRIu64 "\",\"status\":\"online\"}",
                          CONFIG_METER_DEVICE_ID, meter_mode(), meter_boot_id(), connection);
@@ -195,6 +269,14 @@ static void telemetry_task(void *arg)
             }
         }
         meter_transport_snapshot_t transport;
+        if (client && client_started && now >= next_outbox_us) {
+            const int size=esp_mqtt_client_get_outbox_size(client);
+            portENTER_CRITICAL(&s_lock);
+            s_stats.outbox_known=size>=0;
+            if (size>=0) s_stats.outbox_bytes=size;
+            portEXIT_CRITICAL(&s_lock);
+            next_outbox_us=now+1000000;
+        }
         snapshot(&transport);
         bool heartbeat_due = device_diagnostics_due(&heartbeat_schedule,client && transport.connected,now/1000);
         if (client && transport.connected && connection && sequence < UINT64_MAX - 2) {

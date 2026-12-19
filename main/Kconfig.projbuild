@@ -40,6 +40,13 @@ config METER_HOSTNAME
     string "Management hostname"
     default "meter-main"
 
+config METER_WIFI_DISABLE_POWER_SAVE
+    bool "Disable Wi-Fi station power saving"
+    default y
+    help
+        Disable station modem sleep for the continuously powered meter.
+        Other applications using shared device_network keep their own default.
+
 config METER_AP_SSID
     string "Setup and recovery AP name"
     default "Meter-Setup"

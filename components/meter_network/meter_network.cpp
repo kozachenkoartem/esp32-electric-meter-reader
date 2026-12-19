@@ -67,7 +67,11 @@ void network_task(void*)
     esp_err_t error = ctx.raw.initialize() == device_storage::Result::Ok ? ESP_OK : ESP_FAIL;
     bool configured = false;
     if (error == ESP_OK && meter::bootstrap_network_settings(ctx.settings,&configured) != device_network::SettingsResult::Ok) error = ESP_FAIL;
-    if (error == ESP_OK) error = ctx.owner.start({CONFIG_METER_HOSTNAME,CONFIG_METER_AP_SSID});
+    device_network::NetworkConfig network_config{CONFIG_METER_HOSTNAME,CONFIG_METER_AP_SSID};
+#if CONFIG_METER_WIFI_DISABLE_POWER_SAVE
+    network_config.disable_power_save=true;
+#endif
+    if (error == ESP_OK) error = ctx.owner.start(network_config);
     if (error == ESP_OK) error = esp_event_handler_register(WIFI_EVENT,WIFI_EVENT_STA_DISCONNECTED,disconnected,nullptr);
     if (error == ESP_OK) {
         std::vector<uint8_t> bytes;
@@ -105,6 +109,23 @@ void network_task(void*)
             state.intentional_reconnect = view.status.intentional_reconnect;
             state.clock_synced = clock.timestamp_ms.has_value();
             state.rssi = associated ? ap.rssi : 0;
+            state.power_save_known = view.power_save_known;
+            state.power_save_error = view.power_save_error;
+            state.power_save = view.power_save == device_network::WifiPowerSave::None ? METER_WIFI_PS_NONE :
+                view.power_save == device_network::WifiPowerSave::MinModem ? METER_WIFI_PS_MIN_MODEM : METER_WIFI_PS_MAX_MODEM;
+            const auto& d = view.diagnostics;
+            state.raw_events=d.raw_events; state.queued_events=d.queued_events; state.queue_overflows=d.queue_overflows;
+            state.discarded_events=d.discarded_events; state.processed_events=d.processed_events;
+            state.raw_disconnects=d.raw_disconnects; state.processed_disconnects=d.processed_disconnects;
+            state.link_losses=d.link_losses; state.other_disconnects=d.other_disconnects;
+            state.disconnect_boundaries=d.disconnect_boundaries;state.ignored_disconnects=d.ignored_disconnects;
+            state.connect_calls=d.connect_calls; state.connect_failures=d.connect_failures; state.configuration_failures=d.configuration_failures;
+            state.initial_connections=d.initial_connections; state.ip_reconnections=d.reconnections; state.ip_updates=d.ip_updates;
+            state.reason_4=d.reason_4; state.reason_200=d.reason_200; state.reason_2=d.reason_2; state.reason_8=d.reason_8; state.reason_other=d.reason_other;
+            state.last_connected_ms=d.last_connected_ms; state.last_disconnected_ms=d.last_disconnected_ms;
+            state.last_connected_known=d.last_connected_known; state.last_disconnected_known=d.last_disconnect_known;
+            state.lost_ip_events=d.lost_ip_events;state.lost_ip_query_errors=d.lost_ip_query_errors;
+            state.lost_ip_reconciliations=d.lost_ip_reconciliations;state.lost_ip_reconcile_pending=d.lost_ip_reconcile_pending;
             state.retry_seconds = 5;
             strlcpy(state.ssid,view.status.ssid.c_str(),sizeof(state.ssid));
             strlcpy(state.ip,view.status.sta_ip.c_str(),sizeof(state.ip));

@@ -5,6 +5,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+enum { METER_STATUS_RESPONSE_BYTES = 6144 };
 typedef struct {
     bool configured, connected;
     uint64_t errors, acknowledgements, dropped, connection_seq;
@@ -12,6 +13,11 @@ typedef struct {
     unsigned pending;
     uint64_t reconnects;
     uint64_t enqueued, serialization_errors, ack_timeouts, notice_overflows;
+    uint64_t connection_timeouts, teardown_errors, enqueue_stalls;
+    uint64_t connect_events, disconnect_events, mqtt_error_events, start_errors, enqueue_errors, outbox_full;
+    int64_t last_connected_us, last_disconnected_us;
+    bool last_error_known, outbox_known;
+    int last_error_type, last_error_code, outbox_bytes;
 } meter_transport_snapshot_t;
 typedef void (*meter_transport_reader_t)(meter_transport_snapshot_t *snapshot);
 typedef struct {
