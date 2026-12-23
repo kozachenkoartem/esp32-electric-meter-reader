@@ -20,6 +20,7 @@ static uint64_t heartbeat_sequences[8];
 static void *handler_arg, *previous_arg;
 static int starts, stale_step, stale_message_id;
 static int64_t start_times[16];
+static unsigned task_stack;
 static bool flap_sent;
 static bool late_disconnect_sent;
 static int stops, destroys;
@@ -30,7 +31,7 @@ static meter_transport_reader_t read_transport;
 
 int64_t esp_timer_get_time(void) { return now_us; }
 int xTaskCreate(void (*fn)(void *),const char *name,unsigned stack,void *arg,unsigned priority,void *handle)
-{ (void)name;(void)stack;(void)arg;(void)priority;(void)handle;task=fn;return 1; }
+{ (void)name;(void)arg;(void)priority;(void)handle;task_stack=stack;task=fn;return 1; }
 void vTaskDelay(unsigned ms) {
     now_us+=(int64_t)ms*1000;
     if (!strcmp(scenario,"connected_boundary") && !late_disconnect_sent && now_us>=30000000) {
@@ -102,7 +103,7 @@ int esp_mqtt_client_enqueue(esp_mqtt_client_handle_t c,const char *topic,const c
 int main(int argc,char **argv)
 {
     scenario=argc>1 ? argv[1] : "normal";fail_first_heartbeat=!strcmp(scenario,"encode_failure");
-    assert(meter_telemetry_start()==ESP_OK && task);
+    assert(meter_telemetry_start()==ESP_OK && task && task_stack>=8192);
     if(!setjmp(done))task(NULL);
     if(!strcmp(scenario,"no_connect")){meter_transport_snapshot_t state={0};read_transport(&state);assert(starts>=2 && state.connection_timeouts>=1);return 0;}
     if(!strcmp(scenario,"soak")){meter_transport_snapshot_t state={0};read_transport(&state);assert(starts>=1000 && maximum_live_clients==1 && live_clients<=1 && state.pending<=8);return 0;}

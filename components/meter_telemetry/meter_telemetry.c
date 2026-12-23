@@ -12,7 +12,7 @@
 #include "freertos/task.h"
 #include "sdkconfig.h"
 
-enum { kPending = 8, kEventCapacity = 32, kPayloadBytes = 4096, kOutboxBytes = 8192,
+enum { kPending = 8, kEventCapacity = 32, kPayloadBytes = 4096, kOutboxBytes = 8192, kTaskStackBytes = 8192,
        kConnectionTimeoutUs = 30000000, kEnqueueStallUs = 30000000, kEnqueueStallCount = 3,
        kStableConnectionUs = 60000000, kRetryMaxSeconds = 60 };
 typedef struct { int id, message_id; uintptr_t generation; } mqtt_notice_t;
@@ -309,5 +309,5 @@ esp_err_t meter_telemetry_start(void)
     if (!s_stats.configured) return ESP_OK;
     s_notices = xQueueCreate(kEventCapacity, sizeof(mqtt_notice_t));
     if (!s_notices) return ESP_ERR_NO_MEM;
-    return xTaskCreate(telemetry_task, "telemetry", 6144, NULL, 4, NULL) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
+    return xTaskCreate(telemetry_task, "telemetry", kTaskStackBytes, NULL, 4, NULL) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
 }
