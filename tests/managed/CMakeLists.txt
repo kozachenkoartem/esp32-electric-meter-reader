@@ -151,16 +151,28 @@ add_test(NAME meter_telemetry_mqtt_flap_backoff COMMAND meter_telemetry_test mqt
 add_test(NAME meter_telemetry_late_disconnect COMMAND meter_telemetry_test late_disconnect)
 add_test(NAME meter_telemetry_terminal_event_at_deadline COMMAND meter_telemetry_test terminal_boundary)
 add_test(NAME meter_telemetry_connected_at_deadline COMMAND meter_telemetry_test connected_boundary)
-add_executable(status_serializer_test status_serializer_test.cpp
-    "${ROOT}/components/meter_status/meter_status.c" "${ROOT}/components/meter_state/meter_math.c")
-target_compile_features(status_serializer_test PRIVATE cxx_std_17)
-target_compile_options(status_serializer_test PRIVATE -Wall -Wextra -Werror -UNDEBUG -fsanitize=address,undefined)
-target_link_options(status_serializer_test PRIVATE -fsanitize=address,undefined)
-target_include_directories(status_serializer_test PRIVATE fake_runtime "${ROOT}/components/meter_status/include"
-    "${ROOT}/components/meter_state/include" "${ROOT}/components/meter_network/include"
-    "${ROOT}/components/pulse_counter/include" "${ROOT}/components/bench_generator/include")
-target_link_libraries(status_serializer_test PRIVATE device_diagnostics m)
-add_test(NAME status_serializer_test COMMAND status_serializer_test)
+foreach(scenario empty wildcard hash leading_slash trailing_slash too_long maximum)
+    add_test(NAME meter_telemetry_prefix_${scenario} COMMAND meter_telemetry_test prefix_${scenario})
+endforeach()
+function(add_status_fixture target)
+    add_executable(${target} status_serializer_test.cpp
+        "${ROOT}/components/meter_status/meter_status.c" "${ROOT}/components/meter_state/meter_math.c")
+    target_compile_features(${target} PRIVATE cxx_std_17)
+    target_compile_options(${target} PRIVATE -Wall -Wextra -Werror -UNDEBUG -fsanitize=address,undefined)
+    target_link_options(${target} PRIVATE -fsanitize=address,undefined)
+    target_include_directories(${target} PRIVATE fake_runtime "${ROOT}/components/meter_status/include"
+        "${ROOT}/components/meter_state/include" "${ROOT}/components/meter_network/include"
+        "${ROOT}/components/pulse_counter/include" "${ROOT}/components/bench_generator/include")
+    target_link_libraries(${target} PRIVATE device_diagnostics m)
+    add_test(NAME ${target} COMMAND ${target})
+endfunction()
+add_status_fixture(status_serializer_test)
+add_status_fixture(status_serializer_production_test)
+target_compile_definitions(status_serializer_production_test PRIVATE CONFIG_METER_TEST_MODE=0)
+add_status_fixture(status_serializer_custom_test)
+target_compile_definitions(status_serializer_custom_test PRIVATE CONFIG_METER_MQTT_TOPIC_PREFIX="custom/site/meter")
+add_status_fixture(status_serializer_custom_production_test)
+target_compile_definitions(status_serializer_custom_production_test PRIVATE CONFIG_METER_TEST_MODE=0 CONFIG_METER_MQTT_TOPIC_PREFIX="custom/site/meter")
 add_executable(web_routes_test web_routes_test.cpp "${ROOT}/components/meter_web/meter_web.c")
 target_compile_features(web_routes_test PRIVATE cxx_std_17)
 target_compile_definitions(web_routes_test PRIVATE CONFIG_METER_TEST_TRACE=1)

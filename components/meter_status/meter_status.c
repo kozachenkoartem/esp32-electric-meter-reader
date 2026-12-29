@@ -36,11 +36,7 @@ const char *meter_mode(void) {
 #endif
 }
 const char *meter_topic_prefix(void) {
-#if CONFIG_METER_TEST_MODE
-    return "atlas/test/meter";
-#else
-    return "atlas/meter";
-#endif
+    return CONFIG_METER_MQTT_TOPIC_PREFIX;
 }
 void meter_status_transport(meter_transport_reader_t reader) { atomic_store_explicit(&s_transport_reader,reader,memory_order_release); }
 void meter_status_web(meter_web_reader_t reader) { atomic_store_explicit(&s_web_reader,reader,memory_order_release); }
@@ -406,7 +402,6 @@ bool meter_status_json(const char *kind, uint64_t connection, uint64_t sequence,
         optional_uptime(mqtt, "last_publish_uptime_ms", transport.last_publish_us);
         optional_uptime(mqtt, "last_ack_uptime_ms", transport.last_ack_us);
         cJSON_AddNumberToObject(mqtt, "pending", transport.pending);
-        cJSON_AddStringToObject(mqtt, "atlas_persistence", "unknown");
         cJSON *test = cJSON_AddObjectToObject(root, "bench");
         cJSON_AddBoolToObject(test, "active", bench.active);
         cJSON_AddBoolToObject(test, "finished", bench.finished);

@@ -14,7 +14,7 @@
 
 enum { kPending = 8, kEventCapacity = 32, kPayloadBytes = 4096, kOutboxBytes = 8192, kTaskStackBytes = 8192,
        kConnectionTimeoutUs = 30000000, kEnqueueStallUs = 30000000, kEnqueueStallCount = 3,
-       kStableConnectionUs = 60000000, kRetryMaxSeconds = 60 };
+       kStableConnectionUs = 60000000, kRetryMaxSeconds = 60, kTopicPrefixMaxBytes = 64 };
 typedef struct { int id, message_id; uintptr_t generation; } mqtt_notice_t;
 typedef struct { int message_id; int64_t since_us; bool used; } pending_t;
 static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
@@ -307,6 +307,10 @@ esp_err_t meter_telemetry_start(void)
     s_stats.configured = CONFIG_METER_MQTT_HOST[0] && CONFIG_METER_MQTT_USERNAME[0] && CONFIG_METER_MQTT_PASSWORD[0];
     meter_status_transport(snapshot);
     if (!s_stats.configured) return ESP_OK;
+    const char *prefix = meter_topic_prefix();
+    size_t length = strlen(prefix);
+    if (!length || length > kTopicPrefixMaxBytes || prefix[0] == '/' || prefix[length - 1] == '/' ||
+        strpbrk(prefix, "+#")) return ESP_ERR_INVALID_ARG;
     s_notices = xQueueCreate(kEventCapacity, sizeof(mqtt_notice_t));
     if (!s_notices) return ESP_ERR_NO_MEM;
     return xTaskCreate(telemetry_task, "telemetry", kTaskStackBytes, NULL, 4, NULL) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;

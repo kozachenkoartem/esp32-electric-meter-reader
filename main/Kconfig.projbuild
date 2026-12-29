@@ -127,6 +127,15 @@ config METER_MQTT_HOST
     string "MQTT broker hostname"
     default ""
 
+config METER_MQTT_TOPIC_PREFIX
+    string "MQTT topic prefix"
+    default "test/meter" if METER_TEST_MODE
+    default "meter"
+    help
+        Topic root before /<device_id>/<message_kind>, 1 to 64 bytes.
+        Do not use MQTT wildcards or leading/trailing slashes.
+        Use separate prefixes and broker ACLs for production and TEST.
+
 config METER_MQTT_PORT
     int "MQTT broker port"
     range 1 65535

@@ -7,6 +7,7 @@ extern "C" {
 #include "esp_app_desc.h"
 #include "esp_system.h"
 #include "esp_heap_caps.h"
+#include "sdkconfig.h"
 }
 #include "cJSON.h"
 #include <cassert>
@@ -48,6 +49,7 @@ extern "C" size_t heap_caps_get_largest_free_block(unsigned) { return 55555; }
 
 int main()
 {
+    assert(!strcmp(meter_topic_prefix(),CONFIG_METER_MQTT_TOPIC_PREFIX));
     fill(meter.record.device_id,'d');fill(meter.record.meter_id,'m');fill(meter.record.counter_epoch,'c');
     meter.record.pulse_total=meter.record.current_mwh=UINT64_MAX;
     meter.record.impulses_per_kwh=1000000;

@@ -63,7 +63,16 @@ int xQueueReceive(QueueHandle_t queue,void *value,unsigned timeout)
 { (void)queue;(void)timeout;if(notice_read==notice_write)return 0;memcpy(value,pending_notices[notice_read++%32],notice_size);return 1; }
 void xQueueReset(QueueHandle_t queue) { (void)queue;notice_read=notice_write=0; }
 void meter_network_snapshot(meter_network_snapshot_t *s) { memset(s,0,sizeof(*s));s->connected=!strcmp(scenario,"soak") ? (now_us/1000000)%62<61 : !strcmp(scenario,"no_connect") || !strcmp(scenario,"mqtt_flap") || !strcmp(scenario,"late_disconnect") || !strcmp(scenario,"terminal_boundary") || !strcmp(scenario,"connected_boundary") || now_us<70000000 || now_us>=110000000; }
-const char *meter_topic_prefix(void) { return "atlas/meter"; }
+const char *meter_topic_prefix(void) {
+    if (!strcmp(scenario,"prefix_empty")) return "";
+    if (!strcmp(scenario,"prefix_wildcard")) return "meter/+";
+    if (!strcmp(scenario,"prefix_hash")) return "meter/#";
+    if (!strcmp(scenario,"prefix_leading_slash")) return "/meter";
+    if (!strcmp(scenario,"prefix_trailing_slash")) return "meter/";
+    if (!strcmp(scenario,"prefix_too_long")) return "01234567890123456789012345678901234567890123456789012345678901234";
+    if (!strcmp(scenario,"prefix_maximum")) return "0123456789012345678901234567890123456789012345678901234567890123";
+    return "custom/site/meter";
+}
 const char *meter_mode(void) { return "production"; }
 const char *meter_boot_id(void) { return "boot"; }
 void meter_status_transport(meter_transport_reader_t reader) { read_transport=reader; }
@@ -71,7 +80,11 @@ bool meter_status_json(const char *kind,uint64_t conn,uint64_t seq,char *out,siz
 { (void)conn;(void)seq;snprintf(out,size,"%s",kind);return true; }
 bool meter_diagnostics_json(uint64_t conn,uint64_t seq,char *out,size_t size)
 { (void)conn;if(fail_first_heartbeat && seq==1)return false;if(heartbeat_count<8)heartbeat_sequences[heartbeat_count]=seq;snprintf(out,size,"heartbeat");return true; }
-esp_mqtt_client_handle_t esp_mqtt_client_init(const esp_mqtt_client_config_t *config) { (void)config;++live_clients;if(live_clients>maximum_live_clients)maximum_live_clients=live_clients;return (void *)2; }
+esp_mqtt_client_handle_t esp_mqtt_client_init(const esp_mqtt_client_config_t *config) {
+    char expected[168];snprintf(expected,sizeof(expected),"%s/meter-main/availability",meter_topic_prefix());
+    assert(!strcmp(config->session.last_will.topic,expected));
+    ++live_clients;if(live_clients>maximum_live_clients)maximum_live_clients=live_clients;return (void *)2;
+}
 esp_err_t esp_mqtt_client_register_event(esp_mqtt_client_handle_t c,int event,void (*fn)(void *,esp_event_base_t,int32_t,void *),void *arg)
 { (void)c;(void)event;previous_arg=handler_arg;handler_arg=arg;event_handler=fn;return ESP_OK; }
 esp_err_t esp_mqtt_client_start(esp_mqtt_client_handle_t c) {
@@ -90,6 +103,8 @@ int esp_mqtt_client_get_outbox_size(esp_mqtt_client_handle_t c) { (void)c;return
 int esp_mqtt_client_enqueue(esp_mqtt_client_handle_t c,const char *topic,const char *payload,int len,int qos,bool retain,bool store)
 {
     (void)c;(void)payload;(void)len;assert(qos==1&&store);
+    char expected[144];snprintf(expected,sizeof(expected),"%s/meter-main/",meter_topic_prefix());
+    assert(!strncmp(topic,expected,strlen(expected)));
     if(starts==1 && !strcmp(scenario,"enqueue_stall"))return -1;
     if(starts==1 && strstr(topic,"/heartbeat") && !strcmp(scenario,"enqueue_failure")) return -1;
     if(strstr(topic,"/heartbeat")){assert(!retain);if(heartbeat_count<8)heartbeat_times[heartbeat_count]=now_us/1000;++heartbeat_count;}
@@ -103,6 +118,10 @@ int esp_mqtt_client_enqueue(esp_mqtt_client_handle_t c,const char *topic,const c
 int main(int argc,char **argv)
 {
     scenario=argc>1 ? argv[1] : "normal";fail_first_heartbeat=!strcmp(scenario,"encode_failure");
+    if (!strncmp(scenario,"prefix_",7) && strcmp(scenario,"prefix_maximum")) {
+        assert(meter_telemetry_start()==ESP_ERR_INVALID_ARG && !task && !starts);
+        return 0;
+    }
     assert(meter_telemetry_start()==ESP_OK && task && task_stack>=8192);
     if(!setjmp(done))task(NULL);
     if(!strcmp(scenario,"no_connect")){meter_transport_snapshot_t state={0};read_transport(&state);assert(starts>=2 && state.connection_timeouts>=1);return 0;}

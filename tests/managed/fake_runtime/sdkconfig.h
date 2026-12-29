@@ -19,6 +19,13 @@
 #ifndef CONFIG_METER_ID
 #define CONFIG_METER_ID "main"
 #endif
+#ifndef CONFIG_METER_MQTT_TOPIC_PREFIX
+#if CONFIG_METER_TEST_MODE
+#define CONFIG_METER_MQTT_TOPIC_PREFIX "test/meter"
+#else
+#define CONFIG_METER_MQTT_TOPIC_PREFIX "meter"
+#endif
+#endif
 #ifndef CONFIG_METER_INITIAL_MWH
 #define CONFIG_METER_INITIAL_MWH "0"
 #endif

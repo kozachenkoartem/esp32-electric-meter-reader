@@ -17,7 +17,7 @@ dd{margin:0;text-align:right;overflow-wrap:anywhere}#error{color:#ffadad;min-hei
 <header><h1>Electricity meter</h1><strong id="mode">—</strong></header>
 <p><a href="/" target="_blank" rel="noopener noreferrer">Device login and settings</a></p>
 <p id="error" role="status">Connecting…</p><div class="grid" id="cards"></div>
-<p><small>Read only · Updated every second · MQTT PUBACK confirms broker receipt, not storage in Atlas.</small></p>
+<p><small>Read only · Updated every second · MQTT PUBACK confirms broker receipt, not storage by subscribers.</small></p>
 </main>
 <script>
 const cards = document.getElementById('cards');
@@ -49,7 +49,7 @@ const groups = {
     ['lost_ip_events','Lost IP events'], ['lost_ip_query_errors','IP query errors'],
     ['lost_ip_reconciliations','IP reconciliations'], ['lost_ip_reconcile_pending','IP status unknown'],
     ['events_dropped','Dropped Wi-Fi events'], ['errors','Errors']],
-  mqtt: ['MQTT / Atlas', ['connected','Broker connected'], ['last_publish_uptime_ms','Last publish, uptime'],
+  mqtt: ['MQTT', ['connected','Broker connected'], ['last_publish_uptime_ms','Last publish, uptime'],
     ['last_ack_uptime_ms','Last PUBACK, uptime'], ['acknowledgements','Acknowledgements'],
     ['publish_errors','Publish errors'], ['dropped','Unacknowledged / removed'], ['pending','Pending'],
     ['connect_events','Connection events'], ['disconnect_events','Disconnection events'],
@@ -57,7 +57,7 @@ const groups = {
     ['outbox_full','Outbox full'], ['notice_overflows','Notification overflows'], ['ack_timeouts','PUBACK timeouts'],
     ['connection_timeouts','Connection timeouts'], ['enqueue_stalls','Enqueue stalls'], ['teardown_errors','Teardown errors'],
     ['outbox_bytes','Outbox bytes'], ['last_error_category','Last error category'], ['last_error_code','Last error code'],
-    ['last_ack_age_ms','PUBACK age'], ['connection_duration_ms','Current connection duration'], ['atlas_persistence','Atlas persistence']],
+    ['last_ack_age_ms','PUBACK age'], ['connection_duration_ms','Current connection duration']],
   system: ['System', ['uptime_ms','Uptime'], ['firmware','Firmware'], ['reset_reason_name','Reset reason'],
     ['free_heap','Free RAM'], ['minimum_free_heap','Minimum free RAM'], ['largest_free_block','Largest free block'],
     ['allocation_failures','Allocation failures']],
